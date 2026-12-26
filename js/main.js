@@ -408,7 +408,7 @@
       } else {
         localStorage.removeItem('color-scheme');
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function getRenderedTheme() {
@@ -712,7 +712,7 @@
   }
 
   /* ========================================================================
-     7. Copy Email Convenience Action & Contact Message Form
+     7. Copy Email Convenience Action
      ======================================================================== */
   var copyEmailBtn = document.getElementById('copy-email-btn');
   var liveStatus = document.getElementById('live-status');
@@ -734,7 +734,7 @@
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(markCopied).catch(function () {});
+        navigator.clipboard.writeText(email).then(markCopied).catch(function () { });
       } else {
         var tempInput = document.createElement('input');
         tempInput.value = email;
@@ -743,39 +743,46 @@
         try {
           document.execCommand('copy');
           markCopied();
-        } catch (e) {}
+        } catch (e) { }
         tempInput.remove();
       }
     });
   }
 
+  /* Clear contact form after returning from external confirmation page (bfcache or redirect back) */
   var contactForm = document.getElementById('contact-form');
   var formStatus = document.getElementById('form-status');
+  var CONTACT_SUBMITTED_KEY = 'sunera_contact_submitted';
+
+  function resetSubmittedContactForm(forceClear) {
+    if (!contactForm) return;
+    var wasSubmitted = false;
+    try {
+      wasSubmitted = sessionStorage.getItem(CONTACT_SUBMITTED_KEY) === '1';
+      if (wasSubmitted) {
+        sessionStorage.removeItem(CONTACT_SUBMITTED_KEY);
+      }
+    } catch (e) { }
+
+    if (wasSubmitted || forceClear) {
+      contactForm.reset();
+      if (formStatus) formStatus.textContent = '';
+      window.requestAnimationFrame(function () {
+        contactForm.reset();
+      });
+    }
+  }
 
   if (contactForm) {
-    contactForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (!contactForm.checkValidity()) {
-        contactForm.reportValidity();
-        return;
-      }
+    contactForm.addEventListener('submit', function () {
+      try {
+        sessionStorage.setItem(CONTACT_SUBMITTED_KEY, '1');
+      } catch (e) { }
+    });
 
-      var name = document.getElementById('contact-name').value.trim();
-      var senderEmail = document.getElementById('contact-email').value.trim();
-      var message = document.getElementById('contact-message').value.trim();
-
-      var subject = encodeURIComponent('Portfolio message from ' + name);
-      var body = encodeURIComponent(
-        'Name: ' + name + '\nEmail: ' + senderEmail + '\n\n' + message
-      );
-
-      if (formStatus) {
-        formStatus.textContent =
-          'Opening your email app to send to desilvasunera2005@gmail.com…';
-      }
-
-      window.location.href =
-        'mailto:desilvasunera2005@gmail.com?subject=' + subject + '&body=' + body;
+    resetSubmittedContactForm(false);
+    window.addEventListener('pageshow', function (event) {
+      resetSubmittedContactForm(Boolean(event.persisted));
     });
   }
 
@@ -810,3 +817,4 @@
     });
   }
 })();
+

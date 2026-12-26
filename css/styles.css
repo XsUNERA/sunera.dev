@@ -382,9 +382,13 @@ main>section:nth-of-type(even) {
   font-family: 'Rubik Vinyl', var(--font-display);
   font-weight: 400;
   font-size: 1.5rem;
-  color: #FDF2E3;
+  color: var(--text-primary);
   letter-spacing: 0.04em;
   line-height: 1;
+}
+
+:root[data-theme="dark"] .brand-text {
+  color: #FDF2E3;
 }
 
 .brand-monogram {
@@ -930,7 +934,7 @@ dialog::backdrop {
   max-inline-size: none;
   transform: translateX(-50%);
   transform-origin: center 55%;
-  filter: contrast(1.03) saturate(0.94);
+  filter: contrast(1.02) saturate(1.01);
   transition: transform 0.55s var(--ease-calm);
 }
 
@@ -1532,11 +1536,12 @@ dialog::backdrop {
   }
 }
 
-.projects-pagination {
+.projects-stack-stage .projects-pagination {
   inline-size: 100%;
   margin-block-start: 1.5rem;
   display: flex;
   justify-content: center;
+  align-items: center;
 }
 
 .projects-grid {

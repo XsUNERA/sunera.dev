@@ -118,9 +118,11 @@
 
     var dialogRef = useRef(null);
     var swiperRef = useRef(null);
-    var prevRef = useRef(null);
-    var nextRef = useRef(null);
-    var paginationRef = useRef(null);
+    var swiperInstanceRef = useRef(null);
+
+    var activeSlideState = useState(0);
+    var activeSlideIndex = activeSlideState[0];
+    var setActiveSlideIndex = activeSlideState[1];
 
     var filteredProjects =
       activeFilter === 'All'
@@ -128,6 +130,18 @@
         : PROJECTS.filter(function (project) {
             return project.category === activeFilter;
           });
+
+    var hasMultiple = filteredProjects.length > 1;
+    var slideCopies = hasMultiple && filteredProjects.length < 5 ? (filteredProjects.length === 2 ? 3 : 2) : 1;
+    var loopedSlides = [];
+    for (var copyIdx = 0; copyIdx < slideCopies; copyIdx++) {
+      for (var itemIdx = 0; itemIdx < filteredProjects.length; itemIdx++) {
+        loopedSlides.push({
+          key: filteredProjects[itemIdx].id + '-' + copyIdx,
+          project: filteredProjects[itemIdx],
+        });
+      }
+    }
 
     function requestCloseModal() {
       var dialog = dialogRef.current;
@@ -141,13 +155,14 @@
 
     useEffect(
       function () {
+        setActiveSlideIndex(0);
         if (!window.Swiper || !swiperRef.current) return;
         var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        var hasMultiple = filteredProjects.length > 1;
         var swiper = new window.Swiper(swiperRef.current, {
           effect: 'cards',
           loop: hasMultiple,
+          loopAdditionalSlides: hasMultiple ? 2 : 0,
           grabCursor: true,
           speed: reducedMotion ? 0 : 420,
           cardsEffect: {
@@ -159,17 +174,18 @@
           keyboard: {
             enabled: true,
           },
-          navigation: {
-            prevEl: prevRef.current,
-            nextEl: nextRef.current,
-          },
-          pagination: {
-            el: paginationRef.current,
-            clickable: true,
+          on: {
+            slideChange: function (instance) {
+              if (!filteredProjects.length) return;
+              setActiveSlideIndex(instance.realIndex % filteredProjects.length);
+            },
           },
         });
 
+        swiperInstanceRef.current = swiper;
+
         return function () {
+          swiperInstanceRef.current = null;
           swiper.destroy(true, true);
         };
       },
@@ -260,20 +276,28 @@
                 e(
                   'button',
                   {
-                    ref: prevRef,
                     type: 'button',
                     className: 'swiper-arrow-btn',
                     'aria-label': 'Previous project card',
+                    onClick: function () {
+                      if (swiperInstanceRef.current) {
+                        swiperInstanceRef.current.slidePrev();
+                      }
+                    },
                   },
                   e(RemixArrow, { dir: 'left', size: 18 })
                 ),
                 e(
                   'button',
                   {
-                    ref: nextRef,
                     type: 'button',
                     className: 'swiper-arrow-btn',
                     'aria-label': 'Next project card',
+                    onClick: function () {
+                      if (swiperInstanceRef.current) {
+                        swiperInstanceRef.current.slideNext();
+                      }
+                    },
                   },
                   e(RemixArrow, { dir: 'right', size: 18 })
                 )
@@ -295,10 +319,11 @@
           e(
             'div',
             { className: 'swiper-wrapper' },
-            filteredProjects.map(function (project) {
+            loopedSlides.map(function (slideItem) {
+              var project = slideItem.project;
               return e(
                 'div',
-                { key: project.id, className: 'swiper-slide' },
+                { key: slideItem.key, className: 'swiper-slide' },
                 e(
                   'article',
                   { className: 'project-card' },
@@ -388,7 +413,25 @@
         ),
 
         filteredProjects.length > 1
-          ? e('div', { ref: paginationRef, className: 'swiper-pagination projects-pagination' })
+          ? e(
+              'div',
+              { className: 'swiper-pagination projects-pagination', role: 'tablist', 'aria-label': 'Project slides' },
+              filteredProjects.map(function (project, idx) {
+                var isActive = idx === activeSlideIndex;
+                return e('button', {
+                  key: project.id,
+                  type: 'button',
+                  className: 'swiper-pagination-bullet' + (isActive ? ' swiper-pagination-bullet-active' : ''),
+                  'aria-label': 'Go to ' + project.title,
+                  'aria-current': isActive ? 'true' : undefined,
+                  onClick: function () {
+                    if (swiperInstanceRef.current) {
+                      swiperInstanceRef.current.slideToLoop(idx);
+                    }
+                  },
+                });
+              })
+            )
           : null
       ),
 

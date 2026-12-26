@@ -1616,6 +1616,7 @@ dialog::backdrop {
 }
 
 .swiper-pagination-bullet {
+  padding: 0;
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: var(--radius-pill);
@@ -1974,21 +1975,32 @@ dialog::backdrop {
   transform: translateY(-2px);
 }
 
-.journey-media-placeholder {
-  aspect-ratio: 16 / 10;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.55rem;
-  padding: 1.25rem;
+.journey-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   background-color: var(--bg-surface-subtle);
-  border-block-end: 1px dashed var(--border-strong);
-  color: var(--text-muted);
+  border-block-end: 1px solid var(--border-subtle);
 }
 
-.placeholder-icon {
-  color: var(--accent-text);
-  opacity: 0.85;
+.journey-media-img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s var(--ease-calm);
+}
+
+.journey-media-img-campus {
+  object-position: 10% center;
+}
+
+.journey-media-img-nexus {
+  object-position: center 62%;
+}
+
+.journey-card:hover .journey-media-img {
+  transform: scale(1.03);
 }
 
 .journey-card-body {

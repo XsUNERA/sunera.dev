@@ -93,11 +93,304 @@
   };
 
   /* ========================================================================
-     1. Color Scheme Toggle (System Default + Explicit Override)
+     0b. First-Visit Globe Loading Screen & Split-Curtain Intro Reveal
+     ======================================================================== */
+  (function initGlobeIntro() {
+    var rootEl = document.documentElement;
+    var overlay = document.getElementById('intro-overlay');
+    var isPending = rootEl.classList.contains('intro-pending');
+
+    if (!overlay || !isPending) {
+      if (overlay) {
+        overlay.hidden = true;
+      }
+      rootEl.classList.remove('intro-pending');
+      return;
+    }
+
+    overlay.hidden = false;
+
+    var canvas = document.getElementById('intro-globe-canvas');
+    var progressFill = document.getElementById('intro-progress-fill');
+    var percentEl = document.getElementById('intro-percent');
+    var statusEl = document.getElementById('intro-status');
+    var skipBtn = document.getElementById('intro-skip-btn');
+
+    var finished = false;
+    var openingStarted = false;
+    var greetingStarted = false;
+    var globeInstance = null;
+    var globeRafId = null;
+    var progressRafId = null;
+    var targetSettled = false;
+
+    function destroyGlobe() {
+      if (globeRafId) {
+        window.cancelAnimationFrame(globeRafId);
+        globeRafId = null;
+      }
+      if (globeInstance && typeof globeInstance.destroy === 'function') {
+        try {
+          globeInstance.destroy();
+        } catch (e) { }
+      }
+      globeInstance = null;
+    }
+
+    function supportsWebGL() {
+      try {
+        var probe = document.createElement('canvas');
+        return !!(
+          probe.getContext('webgl2') ||
+          probe.getContext('webgl') ||
+          probe.getContext('experimental-webgl')
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function startFallbackCanvasGlobe(targetCanvas, isDark, logicalSize) {
+      var ctx = targetCanvas.getContext('2d');
+      if (!ctx) return null;
+
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      var size = logicalSize || 760;
+      targetCanvas.width = size * dpr;
+      targetCanvas.height = size * dpr;
+      ctx.scale(dpr, dpr);
+
+      var points = [];
+      var total = 460;
+      var goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (var i = 0; i < total; i++) {
+        var y = 1 - (i / (total - 1)) * 2;
+        var r = Math.sqrt(Math.max(0, 1 - y * y));
+        var theta = goldenAngle * i;
+        points.push({ x: Math.cos(theta) * r, y: y, z: Math.sin(theta) * r });
+      }
+
+      var angle = 0;
+      var rafId = null;
+      var dotColor = isDark ? '165, 166, 246' : '99, 102, 241';
+      var ringColor = isDark ? 'rgba(165, 166, 246, 0.28)' : 'rgba(99, 102, 241, 0.25)';
+
+      function draw() {
+        ctx.clearRect(0, 0, size, size);
+        var cx = size / 2;
+        var cy = size / 2;
+        var radius = size * 0.44;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        angle += targetSettled ? 0.002 : 0.0045;
+        var cosA = Math.cos(angle);
+        var sinA = Math.sin(angle);
+
+        for (var j = 0; j < points.length; j++) {
+          var p = points[j];
+          var rx = p.x * cosA - p.z * sinA;
+          var rz = p.x * sinA + p.z * cosA;
+          if (rz > -0.15) {
+            var depth = (rz + 1) / 2;
+            var px = cx + rx * radius;
+            var py = cy + p.y * radius;
+            ctx.beginPath();
+            ctx.arc(px, py, 1.5 + depth * 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(' + dotColor + ', ' + (0.2 + depth * 0.72).toFixed(2) + ')';
+            ctx.fill();
+          }
+        }
+        rafId = window.requestAnimationFrame(draw);
+      }
+
+      rafId = window.requestAnimationFrame(draw);
+      return {
+        destroy: function () {
+          if (rafId) window.cancelAnimationFrame(rafId);
+        }
+      };
+    }
+
+    function mountGlobe() {
+      if (!canvas) return;
+      var isDark = rootEl.getAttribute('data-theme') === 'dark';
+      var wrap = canvas.parentElement;
+      var measured = wrap ? Math.round(wrap.getBoundingClientRect().width) : 0;
+      var renderSize = Math.max(520, Math.min(1024, measured || Math.round(window.innerWidth * 1.25)));
+      var dpr = measured > 900 ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+
+      if (typeof window.createGlobe === 'function' && supportsWebGL()) {
+        try {
+          var currentPhi = 1.32;
+
+          globeInstance = window.createGlobe(canvas, {
+            devicePixelRatio: dpr,
+            width: renderSize,
+            height: renderSize,
+            phi: currentPhi,
+            theta: 0.22,
+            dark: isDark ? 1 : 0,
+            diffuse: 1.4,
+            mapSamples: 14000,
+            mapBrightness: 8,
+            mapBaseBrightness: isDark ? 0.06 : 0.04,
+            baseColor: isDark ? [0.11, 0.13, 0.2] : [0.95, 0.955, 0.995],
+            mapColor: isDark ? [165 / 255, 166 / 255, 246 / 255] : [99 / 255, 102 / 255, 241 / 255],
+            markerColor: isDark ? [199 / 255, 210 / 255, 254 / 255] : [79 / 255, 70 / 255, 229 / 255],
+            glowColor: isDark ? [99 / 255, 102 / 255, 241 / 255] : [165 / 255, 166 / 255, 246 / 255],
+            shading: isDark ? 0.42 : 0.28,
+            markers: [
+              { location: [6.795, 79.901], size: 0.08 },
+              { location: [37.7749, -122.4194], size: 0.032 },
+              { location: [51.5074, -0.1278], size: 0.032 },
+              { location: [35.6762, 139.6503], size: 0.032 },
+              { location: [1.3521, 103.8198], size: 0.038 }
+            ]
+          });
+
+          var lastFrameTime = window.performance ? performance.now() : Date.now();
+          function spinGlobe(now) {
+            if (finished || !globeInstance) return;
+            var t = now || Date.now();
+            var dt = Math.min(Math.max((t - lastFrameTime) / 16.6667, 0.4), 2.5);
+            lastFrameTime = t;
+
+            currentPhi += (targetSettled ? 0.0022 : 0.0042) * dt;
+            globeInstance.update({ phi: currentPhi });
+            globeRafId = window.requestAnimationFrame(spinGlobe);
+          }
+
+          globeRafId = window.requestAnimationFrame(spinGlobe);
+          window.requestAnimationFrame(function () {
+            canvas.classList.add('is-ready');
+          });
+          return;
+        } catch (err) {
+          destroyGlobe();
+        }
+      }
+
+      globeInstance = startFallbackCanvasGlobe(canvas, isDark, renderSize);
+      canvas.classList.add('is-ready');
+    }
+
+    function setProgress(pct, label) {
+      var clamped = Math.max(0, Math.min(100, pct));
+      if (progressFill) progressFill.style.transform = 'scaleX(' + (clamped / 100).toFixed(4) + ')';
+      if (percentEl) percentEl.textContent = Math.round(clamped) + '%';
+      if (statusEl && label) statusEl.textContent = label;
+    }
+
+    function finishIntro() {
+      if (finished) return;
+      finished = true;
+      destroyGlobe();
+      rootEl.classList.remove('intro-pending', 'intro-morphing');
+      rootEl.classList.add('intro-complete');
+      overlay.classList.remove('is-greeting', 'is-opening');
+      overlay.hidden = true;
+      document.removeEventListener('keydown', onIntroKeyDown);
+    }
+
+    function openCurtains(immediate) {
+      if (openingStarted || finished) return;
+      openingStarted = true;
+      if (progressRafId) window.cancelAnimationFrame(progressRafId);
+
+      window.requestAnimationFrame(function () {
+        // Unified PowerPoint-style Morph: dissolve & scale intro horizon while triggering Hero ScrollReveal
+        overlay.classList.add('is-opening');
+        rootEl.classList.remove('intro-pending');
+        rootEl.classList.add('intro-morphing');
+
+        if (typeof window.__triggerHeroReveal === 'function') {
+          window.__triggerHeroReveal();
+        }
+
+        window.setTimeout(finishIntro, immediate ? 650 : 1280);
+      });
+    }
+
+    function beginGreetingReveal() {
+      if (greetingStarted || openingStarted || finished) return;
+      greetingStarted = true;
+      targetSettled = true;
+      setProgress(100, 'Ready');
+      overlay.classList.add('is-greeting');
+
+      window.setTimeout(function () {
+        openCurtains(false);
+      }, 1600);
+    }
+
+    function onIntroKeyDown(e) {
+      if (e.key === 'Escape') {
+        openCurtains(true);
+      }
+    }
+
+    if (skipBtn) {
+      skipBtn.addEventListener('click', function () {
+        openCurtains(true);
+      });
+    }
+    document.addEventListener('keydown', onIntroKeyDown);
+
+    mountGlobe();
+
+    var startTime = window.performance ? performance.now() : Date.now();
+    var minDuration = 5400;
+    var fontsDone = false;
+    var visualPct = 0;
+
+    var fontsPromise = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready
+      : Promise.resolve();
+
+    Promise.race([
+      fontsPromise,
+      new Promise(function (resolve) {
+        window.setTimeout(resolve, 1600);
+      })
+    ]).then(function () {
+      fontsDone = true;
+    });
+
+    function tickProgress(now) {
+      if (openingStarted || greetingStarted || finished) return;
+      var elapsed = (now || Date.now()) - startTime;
+      var rawProgress = Math.min(elapsed / minDuration, 1);
+      var eased = 1 - Math.pow(1 - rawProgress, 1.85);
+      var targetPct = fontsDone ? 100 * eased : Math.min(92, 92 * eased);
+      visualPct = Math.max(visualPct, visualPct + (targetPct - visualPct) * 0.22);
+      if (rawProgress >= 1 && fontsDone && visualPct > 99.4) {
+        visualPct = 100;
+      }
+
+      var dotCount = (Math.floor(elapsed / 320) % 3) + 1;
+      var dots = '.'.repeat(dotCount);
+      setProgress(visualPct, 'Initiating' + dots);
+
+      if (rawProgress >= 1 && fontsDone && visualPct >= 99.5) {
+        beginGreetingReveal();
+        return;
+      }
+      progressRafId = window.requestAnimationFrame(tickProgress);
+    }
+
+    progressRafId = window.requestAnimationFrame(tickProgress);
+  })();
+
+  /* ========================================================================
+     1. Color Scheme Toggle (Light Default + Dark Mode Override)
      ======================================================================== */
   var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
   var themeToggleBtn = document.getElementById('theme-toggle');
-  var darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   function getStoredTheme() {
     try {
@@ -118,29 +411,20 @@
     } catch (e) {}
   }
 
-  function getSystemTheme() {
-    return darkMediaQuery.matches ? 'dark' : 'light';
-  }
-
   function getRenderedTheme() {
-    return getStoredTheme() || getSystemTheme();
+    return getStoredTheme() || 'light';
   }
 
   function applyTheme(storedValue) {
-    var metaContent = storedValue || 'light dark';
+    var activeTheme = storedValue || 'light';
     if (colorSchemeMeta) {
-      colorSchemeMeta.setAttribute('content', metaContent);
+      colorSchemeMeta.setAttribute('content', activeTheme);
     }
-    if (storedValue) {
-      document.documentElement.setAttribute('data-theme', storedValue);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
+    document.documentElement.setAttribute('data-theme', activeTheme);
 
     if (themeToggleBtn) {
-      var rendered = storedValue || getSystemTheme();
       var nextLabel =
-        rendered === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+        activeTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
       themeToggleBtn.setAttribute('aria-label', nextLabel);
       var hiddenLabel = themeToggleBtn.querySelector('.theme-toggle-label');
       if (hiddenLabel) hiddenLabel.textContent = nextLabel;
@@ -152,15 +436,11 @@
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', function () {
       var target = getRenderedTheme() === 'dark' ? 'light' : 'dark';
-      var nextStored = target === getSystemTheme() ? null : target;
+      var nextStored = target === 'light' ? null : 'dark';
       setStoredTheme(nextStored);
       applyTheme(nextStored);
     });
   }
-
-  darkMediaQuery.addEventListener('change', function () {
-    applyTheme(getStoredTheme());
-  });
 
   window.addEventListener('storage', function (event) {
     if (event.key === 'color-scheme') {
@@ -169,10 +449,10 @@
   });
 
   /* ========================================================================
-     2. State-Aware Sticky Header Fallback
+     2. Sticky Header Scroll State
      ======================================================================== */
   var stickyWrap = document.querySelector('.header-sticky-wrap');
-  if (stickyWrap && (!window.CSS || !CSS.supports('container-type: scroll-state'))) {
+  if (stickyWrap) {
     var stickyObserver = new IntersectionObserver(
       function (entries) {
         var entry = entries[0];
@@ -266,35 +546,54 @@
   }
 
   /* ========================================================================
-     5. Scroll Reveal Fallback (where scroll-driven animations lack support)
+     5. ScrollReveal.js Choreography (Respecting Reduced Motion)
      ======================================================================== */
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var supportsViewTimeline =
-    window.CSS &&
-    CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+  var heroRevealed = false;
 
-  if (!supportsViewTimeline && !reducedMotion.matches) {
-    var revealElements = document.querySelectorAll('.reveal-on-scroll');
-    revealElements.forEach(function (el) {
-      el.classList.add('reveal-pending');
+  if (!reducedMotion.matches && window.ScrollReveal) {
+    var sr = window.ScrollReveal({
+      origin: 'bottom',
+      distance: '36px',
+      duration: 1150,
+      delay: 120,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      reset: false,
+      viewFactor: 0.2,
+      cleanup: true,
     });
 
-    var revealObserver = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('reveal-pending');
-            entry.target.classList.add('reveal-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
+    window.__triggerHeroReveal = function () {
+      if (heroRevealed) return;
+      heroRevealed = true;
+      sr.reveal('#home .hero-content', {
+        origin: 'top',
+        distance: '54px',
+        duration: 1200,
+        delay: 120,
+      });
+      sr.reveal('#home .hero-visual', {
+        origin: 'bottom',
+        distance: '64px',
+        duration: 1300,
+        delay: 220,
+      });
+    };
 
-    revealElements.forEach(function (el) {
-      revealObserver.observe(el);
-    });
+    if (!document.documentElement.classList.contains('intro-pending')) {
+      window.__triggerHeroReveal();
+    }
+
+    sr.reveal('.section-heading.reveal-on-scroll', { distance: '24px', duration: 1000 });
+    sr.reveal('.about-story', { origin: 'left', distance: '54px', duration: 1150, delay: 120 });
+    sr.reveal('.about-cards .info-card', { origin: 'right', distance: '54px', duration: 1150, interval: 180, delay: 180 });
+    sr.reveal('.tech-grid .tech-category', { interval: 160, delay: 140 });
+    sr.reveal('.exploring-bar', { distance: '22px', delay: 220 });
+    sr.reveal('#projects-root', { delay: 180 });
+    sr.reveal('.journey-header-row', { distance: '24px', duration: 1000 });
+    sr.reveal('.journey-swiper', { delay: 200 });
+    sr.reveal('.contact-intro', { origin: 'left', distance: '54px', duration: 1150, delay: 120 });
+    sr.reveal('.contact-form-card', { origin: 'right', distance: '54px', duration: 1150, delay: 220 });
   }
 
   /* ========================================================================
@@ -368,10 +667,52 @@
         cursorRing.classList.remove('is-visible');
       });
     }
+
+    /* Magic UI MagicCard subtle pointer spotlight */
+    document.querySelectorAll('.magic-card').forEach(function (card) {
+      card.addEventListener(
+        'pointermove',
+        function (event) {
+          var rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', event.clientX - rect.left + 'px');
+          card.style.setProperty('--mouse-y', event.clientY - rect.top + 'px');
+        },
+        { passive: true }
+      );
+    });
   }
 
   /* ========================================================================
-     7. Copy Email Convenience Action
+     6b. Magic UI ScrollProgress Fallback (for browsers without scroll())
+     ======================================================================== */
+  var scrollProgressEl = document.getElementById('scroll-progress');
+  if (
+    scrollProgressEl &&
+    (!window.CSS || !CSS.supports('animation-timeline: scroll()'))
+  ) {
+    var scrollRaf = null;
+    var updateScrollProgress = function () {
+      scrollRaf = null;
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      var ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      scrollProgressEl.style.setProperty('--scroll-progress', ratio.toFixed(4));
+    };
+
+    updateScrollProgress();
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(updateScrollProgress);
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  /* ========================================================================
+     7. Copy Email Convenience Action & Contact Message Form
      ======================================================================== */
   var copyEmailBtn = document.getElementById('copy-email-btn');
   var liveStatus = document.getElementById('live-status');
@@ -379,7 +720,8 @@
 
   if (copyEmailBtn) {
     copyEmailBtn.addEventListener('click', function () {
-      var email = copyEmailBtn.getAttribute('data-email') || 'hello@sunera.dev';
+      var email =
+        copyEmailBtn.getAttribute('data-email') || 'desilvasunera2005@gmail.com';
       var markCopied = function () {
         copyEmailBtn.textContent = 'Copied';
         if (liveStatus) {
@@ -404,6 +746,67 @@
         } catch (e) {}
         tempInput.remove();
       }
+    });
+  }
+
+  var contactForm = document.getElementById('contact-form');
+  var formStatus = document.getElementById('form-status');
+
+  if (contactForm) {
+    contactForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!contactForm.checkValidity()) {
+        contactForm.reportValidity();
+        return;
+      }
+
+      var name = document.getElementById('contact-name').value.trim();
+      var senderEmail = document.getElementById('contact-email').value.trim();
+      var message = document.getElementById('contact-message').value.trim();
+
+      var subject = encodeURIComponent('Portfolio message from ' + name);
+      var body = encodeURIComponent(
+        'Name: ' + name + '\nEmail: ' + senderEmail + '\n\n' + message
+      );
+
+      if (formStatus) {
+        formStatus.textContent =
+          'Opening your email app to send to desilvasunera2005@gmail.com…';
+      }
+
+      window.location.href =
+        'mailto:desilvasunera2005@gmail.com?subject=' + subject + '&body=' + body;
+    });
+  }
+
+  /* ========================================================================
+     8. Journey Section Swiper Carousel
+     ======================================================================== */
+  var journeyEl = document.getElementById('journey-swiper');
+  if (journeyEl && window.Swiper) {
+    new window.Swiper(journeyEl, {
+      slidesPerView: 1,
+      spaceBetween: 20,
+      loop: true,
+      grabCursor: true,
+      speed: reducedMotion.matches ? 0 : 450,
+      keyboard: {
+        enabled: true,
+      },
+      navigation: {
+        prevEl: '#journey-prev',
+        nextEl: '#journey-next',
+      },
+      pagination: {
+        el: '#journey-pagination',
+        clickable: true,
+      },
+      breakpoints: {
+        680: {
+          slidesPerView: 2,
+          spaceBetween: 24,
+        },
+      },
     });
   }
 })();

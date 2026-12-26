@@ -1,533 +1,898 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sunera De Silva — Quietly Building</title>
-  <meta name="description" content="Personal portfolio of Sunera De Silva, Information Technology undergraduate at the University of Moratuwa exploring software engineering, systems, and cloud technologies.">
-  <meta name="color-scheme" content="light dark">
+  <title>Sunera De Silva - Quietly Building</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <meta name="description"
+    content="Personal portfolio of Sunera De Silva, Information Technology undergraduate at the University of Moratuwa exploring software engineering, systems, and cloud technologies.">
+  <meta name="color-scheme" content="light">
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('color-scheme');
-        if (saved === 'light' || saved === 'dark') {
-          document.querySelector('meta[name="color-scheme"]').setAttribute('content', saved);
-          document.documentElement.setAttribute('data-theme', saved);
+        var initial = saved === 'dark' ? 'dark' : 'light';
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', initial);
+        document.documentElement.setAttribute('data-theme', initial);
+      } catch (e) { }
+    })();
+  </script>
+  <script>
+    (function () {
+      try {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced) {
+          document.documentElement.classList.add('intro-pending');
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Rubik+Vinyl&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/vendor/swiper-bundle.min.css">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/vendor/react.production.min.js" defer></script>
   <script src="js/vendor/react-dom.production.min.js" defer></script>
+  <script src="js/vendor/swiper-bundle.min.js" defer></script>
+  <script src="js/vendor/scrollreveal.min.js" defer></script>
+  <script src="js/vendor/cobe.min.js" defer></script>
   <script src="js/projects-react.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
+
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Section 01: Navigation -->
-  <div class="header-sticky-wrap">
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="#home" class="brand" aria-label="Sunera De Silva — Home">
-          <span class="brand-monogram" aria-hidden="true">
-            <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
-              <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="1.5"/>
-              <path d="M9.2 17.4c.5 1 1.4 1.6 2.7 1.6 1.5 0 2.5-.8 2.5-2 0-1.1-.8-1.6-2.3-2l-.9-.2c-1.4-.3-2.2-1-2.2-2.2 0-1.4 1.2-2.4 2.8-2.4 1.3 0 2.3.6 2.8 1.6M16.6 10.4h1.9c2.2 0 3.6 1.4 3.6 3.6s-1.4 3.6-3.6 3.6h-1.9v-7.2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="brand-text">sunera.dev</span>
-        </a>
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-label="Portfolio introduction" hidden>
+    <div class="intro-backdrop" aria-hidden="true"></div>
 
-        <nav class="primary-nav" aria-label="Primary">
-          <ul class="nav-list">
-            <li><a href="#home" class="nav-link">Home</a></li>
-            <li><a href="#about" class="nav-link">About</a></li>
-            <li><a href="#projects" class="nav-link">Projects</a></li>
-            <li><a href="#journey" class="nav-link">Journey</a></li>
-            <li><a href="#contact" class="nav-link">Contact</a></li>
-          </ul>
-        </nav>
-
-        <div class="header-actions">
-          <button
-            type="button"
-            class="theme-toggle"
-            id="theme-toggle"
-            aria-label="Toggle color theme"
-          >
-            <span class="theme-icon theme-icon-sun" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="10" cy="10" r="3.5"/>
-                <path d="M10 2.2v1.6M10 16.2v1.6M3.8 10H2.2M17.8 10h-1.6M5.2 5.2l-1.1-1.1M15.9 15.9l-1.1-1.1M14.8 5.2l1.1-1.1M4.1 15.9l1.1-1.1"/>
-              </svg>
-            </span>
-            <span class="theme-icon theme-icon-moon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16.2 12.1A6.5 6.5 0 0 1 7.9 3.8a6.6 6.6 0 1 0 8.3 8.3Z"/>
-              </svg>
-            </span>
-            <span class="visually-hidden theme-toggle-label">Switch color theme</span>
-          </button>
-
-          <button
-            type="button"
-            class="mobile-menu-btn"
-            id="drawer-open"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobile-drawer"
-          >
-            <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-              <path d="M3.5 7h15M3.5 11.5h15M3.5 16h10"/>
-            </svg>
-          </button>
-        </div>
+    <div class="intro-hud">
+      <div class="intro-brand">
+        <img src="assets/logo-mark.png" alt="" width="26" height="26" aria-hidden="true">
+        <span>SUNERA DE SILVA</span>
       </div>
-    </header>
+
+      <div class="intro-status-wrap">
+        <div class="intro-loader-inner">
+          <div class="intro-meta-row" aria-live="polite">
+            <span class="intro-status" id="intro-status">Initiating...</span>
+            <span class="intro-percent" id="intro-percent">0%</span>
+          </div>
+          <div class="intro-progress-track">
+            <div class="intro-progress-fill" id="intro-progress-fill"></div>
+          </div>
+        </div>
+        <p class="intro-headline" aria-hidden="true">Quietly Building.</p>
+      </div>
+
+      <div class="intro-coord-badge">
+        <span class="intro-coord-dot" aria-hidden="true"></span>
+        <span>6.795&deg; N &middot; 79.901&deg; E &mdash; Moratuwa, LK</span>
+      </div>
+    </div>
+
+    <div class="intro-globe-horizon" aria-hidden="true">
+      <div class="intro-globe-wrap">
+        <div class="intro-orbital-ring"></div>
+        <div class="intro-sphere-ring"></div>
+        <canvas id="intro-globe-canvas" class="intro-globe-canvas" width="1024" height="1024"></canvas>
+      </div>
+    </div>
+
+    <button type="button" class="intro-skip-btn" id="intro-skip-btn">
+      <span>Skip intro</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path
+          d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+      </svg>
+    </button>
   </div>
 
-  <!-- Mobile Navigation Drawer (<dialog>) -->
-  <dialog class="drawer" id="mobile-drawer" aria-label="Mobile navigation">
-    <div class="drawer-panel">
-      <div class="drawer-top">
-        <span class="brand-text">sunera.dev</span>
-        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation menu" autofocus>
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-            <path d="M5 5l10 10M15 5L5 15"/>
-          </svg>
-        </button>
-      </div>
-      <nav aria-label="Mobile">
-        <ul class="drawer-links">
-          <li><a href="#home" class="drawer-link">Home</a></li>
-          <li><a href="#about" class="drawer-link">About</a></li>
-          <li><a href="#projects" class="drawer-link">Projects</a></li>
-          <li><a href="#journey" class="drawer-link">Journey</a></li>
-          <li><a href="#contact" class="drawer-link">Contact</a></li>
-        </ul>
-      </nav>
-      <div class="drawer-footer">
-        <span class="mono-label">Quietly Building · 2026</span>
-      </div>
-    </div>
-  </dialog>
-
-  <main id="main-content" tabindex="-1">
-    <!-- Section 02: Hero -->
-    <section id="home" class="hero section-padding">
-      <div class="container hero-grid">
-        <div class="hero-content">
-          <div class="hero-badges hero-animate" style="--delay: 0ms">
-            <span class="status-pill">
-              <span class="status-dot" aria-hidden="true"></span>
-              Available for opportunities
-            </span>
-          </div>
-
-          <p class="section-index hero-animate" style="--delay: 70ms">01 / INTRODUCTION</p>
-
-          <h1 class="hero-title hero-animate" style="--delay: 140ms">
-            Hello, I’m Sunera.
-            <span class="hero-title-sub">I build things for the digital world.</span>
-          </h1>
-
-          <p class="hero-description hero-animate" style="--delay: 210ms">
-            Information Technology undergraduate at the University of Moratuwa, exploring software engineering, systems and cloud technologies.
-          </p>
-
-          <div class="hero-actions hero-animate" style="--delay: 280ms">
-            <a href="#projects" class="btn btn-primary">
-              Explore my work
-              <span class="btn-arrow" aria-hidden="true">→</span>
-            </a>
-            <a href="#contact" class="btn btn-secondary">Get in touch</a>
-          </div>
-
-          <div class="hero-meta hero-animate" style="--delay: 350ms">
-            <span class="mono-label">BASED IN SRI LANKA</span>
-            <a href="#about" class="scroll-cue mono-label">SCROLL TO EXPLORE ↓</a>
-          </div>
-        </div>
-
-        <!-- Calm Editorial Abstract Visual -->
-        <div class="hero-visual hero-animate" style="--delay: 200ms" aria-hidden="true">
-          <div class="editorial-canvas" id="hero-canvas">
-            <div class="canvas-grid-lines"></div>
-            <div class="canvas-card canvas-card-back">
-              <div class="canvas-card-header">
-                <span class="mono-label">UOM · IT</span>
-                <span class="mono-label">2026</span>
-              </div>
-              <div class="canvas-arch">
-                <svg viewBox="0 0 220 140" fill="none" class="canvas-contour">
-                  <path d="M10 120C45 120 55 40 110 40C165 40 175 120 210 120" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
-                  <path d="M25 120C60 120 72 60 110 60C148 60 160 120 195 120" stroke="currentColor" stroke-width="1.2" opacity="0.7"/>
-                  <circle cx="110" cy="40" r="4" fill="currentColor"/>
-                </svg>
-              </div>
-            </div>
-
-            <div class="canvas-card canvas-card-front">
-              <div class="canvas-dot-row">
-                <span></span><span></span><span></span>
-              </div>
-              <p class="canvas-quote">Quietly Building</p>
-              <p class="canvas-caption">
-                Thoughtful interfaces, reliable backends, and steady curiosity.
-              </p>
-              <div class="canvas-tags">
-                <span>Frontend</span>
-                <span>Systems</span>
-                <span>Cloud</span>
-              </div>
-            </div>
-
-            <div class="canvas-note">
-              <span class="status-dot"></span>
-              <span class="mono-label">Moratuwa, LK</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 03: About -->
-    <section id="about" class="section-padding section-divider">
-      <div class="container">
-        <div class="section-heading reveal-on-scroll">
-          <p class="section-index">02 / ABOUT</p>
-          <h2>A little about what drives me.</h2>
-        </div>
-
-        <div class="about-grid">
-          <div class="about-story reveal-on-scroll">
-            <p class="about-lead">
-              I like building software that feels calm, intentional, and genuinely helpful to the people using it.
-            </p>
-            <p>
-              As an Information Technology undergraduate at the University of Moratuwa, most of my time goes into understanding how well-crafted interfaces connect to resilient systems underneath. I enjoy starting with small, clear ideas — sketching them out in code, learning what breaks, and refining them until they feel effortless.
-            </p>
-            <p>
-              Right now, I’m focused on strengthening my foundations across full-stack web development while exploring Linux, networking, and cloud infrastructure. I believe good engineering is quiet, patient, and grounded in curiosity.
-            </p>
-          </div>
-
-          <div class="about-cards reveal-on-scroll">
-            <article class="info-card">
-              <span class="info-card-label mono-label">Education</span>
-              <h3>University of Moratuwa</h3>
-              <p>Undergraduate in Information Technology, building a strong footing in software and systems.</p>
-            </article>
-            <article class="info-card">
-              <span class="info-card-label mono-label">Interests</span>
-              <h3>Software &amp; systems</h3>
-              <p>Clean web architecture, thoughtful product design, and how infrastructure scales quietly.</p>
-            </article>
-            <article class="info-card">
-              <span class="info-card-label mono-label">Currently</span>
-              <h3>Learning &amp; building</h3>
-              <p>Shipping small web tools, sharpening React &amp; Python skills, and exploring DevOps basics.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 04: Technologies -->
-    <section id="technologies" class="section-padding section-divider">
-      <div class="container">
-        <div class="section-heading reveal-on-scroll">
-          <p class="section-index">03 / TECHNOLOGIES</p>
-          <h2>Tools I work with.</h2>
-        </div>
-
-        <div class="tech-grid reveal-on-scroll">
-          <!-- Frontend -->
-          <article class="tech-category">
-            <h3 class="tech-category-title mono-label">Frontend</h3>
-            <ul class="tech-list">
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10"/>
-                </svg>
-                <span>HTML</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="3"/>
-                  <path d="M9 9h6M9 13h4"/>
-                </svg>
-                <span>CSS</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="4" y="4" width="16" height="16" rx="3"/>
-                  <path d="M10.5 10v4.5a1.5 1.5 0 0 1-3 0M16.5 10.5c-.5-.5-1.5-.6-2.1-.1-.6.5-.5 1.4.2 1.8l1.4.7c.7.4.8 1.3.2 1.8-.7.5-1.7.4-2.2-.2"/>
-                </svg>
-                <span>JavaScript</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>
-                  <ellipse cx="12" cy="12" rx="9" ry="3.8"/>
-                  <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/>
-                  <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/>
-                </svg>
-                <span>React</span>
-              </li>
-            </ul>
-          </article>
-
-          <!-- Backend -->
-          <article class="tech-category">
-            <h3 class="tech-category-title mono-label">Backend</h3>
-            <ul class="tech-list">
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 5h5a2 2 0 0 1 2 2v3H8a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h1"/>
-                  <path d="M15 19h-5a2 2 0 0 1-2-2v-3h8a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-1"/>
-                </svg>
-                <span>Python</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <ellipse cx="12" cy="12" rx="9" ry="5.5"/>
-                  <path d="M8.5 14v-4h1.6a1.1 1.1 0 0 1 0 2.2H8.5M14.5 14v-4h1.6a1.1 1.1 0 0 1 0 2.2h-1.6"/>
-                </svg>
-                <span>PHP</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9L12 3Z"/>
-                  <path d="M9.5 14.5v-5l5 5v-5"/>
-                </svg>
-                <span>Node.js</span>
-              </li>
-            </ul>
-          </article>
-
-          <!-- Database -->
-          <article class="tech-category">
-            <h3 class="tech-category-title mono-label">Database</h3>
-            <ul class="tech-list">
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <ellipse cx="12" cy="6.5" rx="7" ry="2.8"/>
-                  <path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/>
-                  <path d="M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/>
-                </svg>
-                <span>MySQL</span>
-              </li>
-            </ul>
-          </article>
-
-          <!-- Tools -->
-          <article class="tech-category">
-            <h3 class="tech-category-title mono-label">Tools</h3>
-            <ul class="tech-list">
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="7" cy="6" r="2"/>
-                  <circle cx="7" cy="18" r="2"/>
-                  <circle cx="17" cy="9" r="2"/>
-                  <path d="M7 8v8M9 16c4 0 8-2 8-5"/>
-                </svg>
-                <span>Git</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 19c-4 1.2-4-2-5.5-2.5m11 4.5v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.7 4.7 0 0 0-1.2-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.3 1.2a11.4 11.4 0 0 0-6 0C6.3 2.9 5.3 3.2 5.3 3.2a4.3 4.3 0 0 0-.1 3.2A4.7 4.7 0 0 0 4 9.6c0 4.7 2.8 5.7 5.5 6a2.8 2.8 0 0 0-.8 2.2V21"/>
-                </svg>
-                <span>GitHub</span>
-              </li>
-              <li class="tech-item">
-                <svg class="tech-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M16.5 4.5L20 6.2v11.6l-3.5 1.7L6.5 10 4 11.8l2.5-1.8 10 9.5M16.5 4.5v15"/>
-                  <path d="M6.5 14L4 12.2l2.5 1.8 10-9.5"/>
-                </svg>
-                <span>VS Code</span>
-              </li>
-            </ul>
-          </article>
-        </div>
-
-        <aside class="exploring-bar reveal-on-scroll" aria-label="Currently exploring technologies">
-          <span class="exploring-label mono-label">CURRENTLY EXPLORING</span>
-          <p class="exploring-items">
-            <span>Linux</span>
-            <span class="sep" aria-hidden="true">·</span>
-            <span>Networking</span>
-            <span class="sep" aria-hidden="true">·</span>
-            <span>Cloud</span>
-            <span class="sep" aria-hidden="true">·</span>
-            <span>DevOps</span>
-          </p>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Section 05: Featured Projects (Interactive React Island) -->
-    <section id="projects" class="section-padding section-divider">
-      <div class="container">
-        <div class="section-heading reveal-on-scroll">
-          <p class="section-index">04 / PROJECTS</p>
-          <h2>Some things I’ve been building.</h2>
-        </div>
-
-        <div id="projects-root">
-          <!-- Static fallback if JS is unavailable; replaced by React island -->
-          <div class="projects-grid">
-            <article class="project-card">
-              <div class="project-body">
-                <p class="project-index mono-label">01 / AI APPLICATION</p>
-                <h3>OneLine AI</h3>
-                <p>An AI-powered application that turns conversations into concise, one-sentence responses.</p>
-                <p class="project-stack mono-label">Python · Flask · Groq API · JavaScript</p>
-              </div>
-            </article>
-            <article class="project-card">
-              <div class="project-body">
-                <p class="project-index mono-label">02 / PRODUCTIVITY</p>
-                <h3>DeadlineOS</h3>
-                <p>An academic and personal deadline management platform designed to help students stay organized.</p>
-                <p class="project-stack mono-label">React · Vite · JavaScript</p>
-              </div>
-            </article>
-            <article class="project-card">
-              <div class="project-body">
-                <p class="project-index mono-label">03 / DEVELOPER TOOL</p>
-                <h3>CodeMotion</h3>
-                <p>An exploration of visualizing code execution and program flow.</p>
-                <p class="project-stack mono-label">JavaScript · Frontend visualization</p>
-              </div>
-            </article>
-            <article class="project-card">
-              <div class="project-body">
-                <p class="project-index mono-label">04 / EXPERIMENT</p>
-                <h3>More experiments coming soon.</h3>
-                <p>A space for smaller experiments, prototypes and things you’re learning.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 06: Journey & Experiences -->
-    <section id="journey" class="section-padding section-divider">
-      <div class="container">
-        <div class="section-heading reveal-on-scroll">
-          <p class="section-index">05 / JOURNEY</p>
-          <h2>The journey so far.</h2>
-        </div>
-
-        <ol class="timeline reveal-on-scroll">
-          <li class="timeline-item">
-            <span class="timeline-year mono-label">2026</span>
-            <div class="timeline-content">
-              <h3>University of Moratuwa</h3>
-              <p>Started undergraduate studies in Information Technology.</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-year mono-label">2026</span>
-            <div class="timeline-content">
-              <h3>Project NEXUS</h3>
-              <p>Co-chairperson experience, coordinating an inter-university technology competition.</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-year mono-label">2026</span>
-            <div class="timeline-content">
-              <h3>Personal projects</h3>
-              <p>Building AI and productivity applications.</p>
-            </div>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-year mono-label">Ongoing</span>
-            <div class="timeline-content">
-              <h3>Learning</h3>
-              <p>Exploring software engineering, networking and cloud infrastructure.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- Section 07: Contact -->
-    <section id="contact" class="section-padding section-divider">
-      <div class="container contact-wrap reveal-on-scroll">
-        <div class="contact-intro">
-          <p class="section-index">06 / CONTACT</p>
-          <h2>Let’s create something meaningful.</h2>
-          <p class="contact-copy">
-            Always open to thoughtful conversations, student collaborations, internships, or simply talking about software and design.
-          </p>
-        </div>
-
-        <div class="contact-links-panel">
-          <ul class="contact-links">
-            <li>
-              <a href="https://github.com/suneradesilva" target="_blank" rel="noopener noreferrer" class="contact-link">
-                <span class="contact-link-meta">
-                  <span class="mono-label">01</span>
-                  <span class="contact-link-name">GitHub</span>
+        <!-- Section 01: Navigation -->
+        <div class="header-sticky-wrap">
+          <header class="site-header">
+            <div class="container header-inner">
+              <a href="#home" class="brand" aria-label="Sunera De Silva — Home">
+                <span class="brand-monogram" aria-hidden="true">
+                  <img src="assets/logo-mark.png" alt="" width="30" height="30" class="brand-logo-img">
                 </span>
-                <span class="contact-link-handle">
-                  <span>@suneradesilva</span>
-                  <span aria-hidden="true">↗</span>
-                </span>
+                <span class="brand-text">SUNERA DE SILVA</span>
               </a>
-            </li>
-            <li>
-              <a href="https://linkedin.com/in/suneradesilva" target="_blank" rel="noopener noreferrer" class="contact-link">
-                <span class="contact-link-meta">
-                  <span class="mono-label">02</span>
-                  <span class="contact-link-name">LinkedIn</span>
-                </span>
-                <span class="contact-link-handle">
-                  <span>in/suneradesilva</span>
-                  <span aria-hidden="true">↗</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <div class="contact-link contact-link-email">
-                <a href="mailto:hello@sunera.dev" class="contact-email-anchor">
-                  <span class="contact-link-meta">
-                    <span class="mono-label">03</span>
-                    <span class="contact-link-name">Email</span>
+
+              <nav class="primary-nav" aria-label="Primary">
+                <ul class="nav-list">
+                  <li><a href="#home" class="nav-link" aria-current="true">Home</a></li>
+                  <li><a href="#about" class="nav-link">About</a></li>
+                  <li><a href="#projects" class="nav-link">Projects</a></li>
+                  <li><a href="#journey" class="nav-link">Journey</a></li>
+                  <li><a href="#contact" class="nav-link">Contact</a></li>
+                </ul>
+              </nav>
+
+              <div class="header-actions">
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">
+                  <span class="theme-icon theme-icon-sun" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="10" cy="10" r="3.5" />
+                      <path
+                        d="M10 2.2v1.6M10 16.2v1.6M3.8 10H2.2M17.8 10h-1.6M5.2 5.2l-1.1-1.1M15.9 15.9l-1.1-1.1M14.8 5.2l1.1-1.1M4.1 15.9l1.1-1.1" />
+                    </svg>
                   </span>
-                  <span class="contact-link-handle">
-                    <span>hello@sunera.dev</span>
-                    <span aria-hidden="true">↗</span>
+                  <span class="theme-icon theme-icon-moon" aria-hidden="true">
+                    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16.2 12.1A6.5 6.5 0 0 1 7.9 3.8a6.6 6.6 0 1 0 8.3 8.3Z" />
+                    </svg>
                   </span>
-                </a>
-                <button type="button" class="copy-email-btn" id="copy-email-btn" data-email="hello@sunera.dev">
-                  Copy
+                  <span class="visually-hidden theme-toggle-label">Switch color theme</span>
+                </button>
+
+                <button type="button" class="mobile-menu-btn" id="drawer-open" aria-label="Open navigation menu"
+                  aria-expanded="false" aria-controls="mobile-drawer">
+                  <svg viewBox="0 0 22 22" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"
+                    stroke-linecap="round" aria-hidden="true">
+                    <path d="M3.5 7h15M3.5 11.5h15M3.5 16h10" />
+                  </svg>
                 </button>
               </div>
-            </li>
-          </ul>
-          <p class="visually-hidden" id="live-status" aria-live="polite"></p>
+            </div>
+          </header>
+          <div class="magic-scroll-progress" id="scroll-progress" aria-hidden="true"></div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>© 2026 Sunera De Silva. Built with curiosity.</p>
-      <a href="#home" class="back-to-top mono-label">Back to top ↑</a>
-    </div>
-  </footer>
+        <!-- Mobile Navigation Drawer (<dialog>) -->
+        <dialog class="drawer" id="mobile-drawer" aria-label="Mobile navigation">
+          <div class="drawer-panel">
+            <div class="drawer-top">
+              <span class="drawer-brand">
+                <img src="assets/logo-mark.png" alt="" width="26" height="26" class="brand-logo-img" aria-hidden="true">
+                <span class="brand-text">SUNERA DE SILVA</span>
+              </span>
+              <button type="button" class="drawer-close" id="drawer-close" aria-label="Close navigation menu" autofocus>
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" />
+                </svg>
+              </button>
+            </div>
+            <nav aria-label="Mobile">
+              <ul class="drawer-links">
+                <li><a href="#home" class="drawer-link">Home</a></li>
+                <li><a href="#about" class="drawer-link">About</a></li>
+                <li><a href="#projects" class="drawer-link">Projects</a></li>
+                <li><a href="#journey" class="drawer-link">Journey</a></li>
+                <li><a href="#contact" class="drawer-link">Contact</a></li>
+              </ul>
+            </nav>
+            <div class="drawer-footer">
+              <span class="mono-label">Quietly Building · 2026</span>
+            </div>
+          </div>
+        </dialog>
 
-  <!-- Subtle desktop cursor detail (purely decorative) -->
-  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+        <main id="main-content" tabindex="-1">
+          <!-- Section 02: Hero -->
+          <section id="home" class="hero section-padding">
+            <div class="container hero-grid">
+              <div class="hero-content">
+                <div class="hero-badges hero-animate" style="--delay: 0ms">
+                  <span class="status-pill">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="magic-shiny-text">Available for opportunities</span>
+                  </span>
+                </div>
+
+                <p class="section-index hero-animate" style="--delay: 70ms">01 / INTRODUCTION</p>
+
+                <h1 class="hero-title hero-animate" style="--delay: 140ms">
+                  Hello, I’m Sunera.
+                  <span class="hero-title-sub">I build things for the digital world.</span>
+                </h1>
+
+                <p class="hero-description hero-animate" style="--delay: 210ms">
+                  Information Technology undergraduate at the University of Moratuwa, exploring software engineering,
+                  systems
+                  and cloud technologies.
+                </p>
+
+                <div class="hero-actions hero-animate" style="--delay: 280ms">
+                  <a href="#projects" class="btn btn-primary">
+                    Explore my work
+                    <span class="btn-arrow" aria-hidden="true">
+                      <svg class="ri-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path
+                          d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+                      </svg>
+                    </span>
+                  </a>
+                  <a href="#contact" class="btn btn-secondary">Get in touch</a>
+                </div>
+
+                <div class="hero-meta hero-animate" style="--delay: 350ms">
+                  <span class="mono-label">BASED IN SRI LANKA</span>
+                  <a href="#about" class="scroll-cue mono-label">
+                    <span>SCROLL TO EXPLORE</span>
+                    <svg class="ri-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"
+                      aria-hidden="true">
+                      <path
+                        d="M13.0001 16.1716L18.3641 10.8076L19.7783 12.2218L12.0001 20L4.22192 12.2218L5.63614 10.8076L11.0001 16.1716V4H13.0001V16.1716Z" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Modern Cutout Portrait Stage (Emerging from Tilted Oval Portal) -->
+              <div class="hero-visual hero-animate" style="--delay: 200ms">
+                <figure class="hero-stage" id="hero-canvas">
+                  <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+                    <defs>
+                      <clipPath id="oval-popout-clip" clipPathUnits="objectBoundingBox">
+                        <rect x="0" y="-0.15" width="2" height="0.74" />
+                        <ellipse cx="0.5" cy="0.59" rx="0.284" ry="0.476" transform="rotate(45 0.5 0.59)" />
+                      </clipPath>
+                    </defs>
+                  </svg>
+
+                  <div class="stage-dots" aria-hidden="true"></div>
+                  <div class="stage-glow" aria-hidden="true"></div>
+
+                  <div class="stage-portal">
+                    <svg class="stage-rings" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+                      <defs>
+                        <radialGradient id="portal-fill" cx="50%" cy="46%" r="58%">
+                          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34" />
+                          <stop offset="68%" stop-color="var(--accent)" stop-opacity="0.16" />
+                          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.06" />
+                        </radialGradient>
+                      </defs>
+                      <g transform="rotate(45 250 295)">
+                        <ellipse cx="250" cy="295" rx="196" ry="290" stroke="currentColor" stroke-width="1"
+                          stroke-dasharray="4 6" opacity="0.26" />
+                        <ellipse cx="250" cy="295" rx="168" ry="264" stroke="currentColor" stroke-width="1"
+                          opacity="0.3" />
+                        <ellipse cx="250" cy="295" rx="142" ry="238" fill="url(#portal-fill)" stroke="currentColor"
+                          stroke-width="1.6" opacity="0.85" />
+                      </g>
+                    </svg>
+
+                    <div class="stage-portrait-clip">
+                      <img src="assets/sunera-cutout.png" alt="Portrait of Sunera De Silva" width="345" height="556"
+                        fetchpriority="high" class="stage-portrait-img">
+                    </div>
+
+                    <svg class="stage-portal-front" viewBox="0 0 500 500" fill="none" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="front-rim-fade" x1="0" y1="285" x2="0" y2="365"
+                          gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="white" stop-opacity="0" />
+                          <stop offset="100%" stop-color="white" stop-opacity="1" />
+                        </linearGradient>
+                        <mask id="front-rim-mask">
+                          <rect x="-40" y="-40" width="580" height="580" fill="url(#front-rim-fade)" />
+                        </mask>
+                      </defs>
+                      <g mask="url(#front-rim-mask)">
+                        <ellipse cx="250" cy="295" rx="142" ry="238" transform="rotate(45 250 295)"
+                          stroke="currentColor" stroke-width="2.2" />
+                      </g>
+                    </svg>
+                  </div>
+
+                  <div class="stage-chip stage-chip-location" aria-hidden="true">
+                    <span class="status-dot"></span>
+                    <span class="mono-label">Moratuwa, LK</span>
+                  </div>
+
+                  <div class="stage-chip stage-chip-code" aria-hidden="true">
+                    <code><span class="code-kw">const</span> focus =<br>[<span class="code-str">'Systems'</span>, <span class="code-str">'Cloud'</span>];</code>
+                  </div>
+
+                  <div class="stage-icon stage-icon-code" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 9l-3 3 3 3M16 9l3 3-3 3M13.5 7l-3 10" />
+                    </svg>
+                  </div>
+
+                  <div class="stage-icon stage-icon-cloud" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7.5 18h9.2a4.3 4.3 0 0 0 .5-8.6A5.5 5.5 0 0 0 6.6 10.8 3.6 3.6 0 0 0 7.5 18Z" />
+                    </svg>
+                  </div>
+
+                  <div class="stage-icon stage-icon-server" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="5" width="16" height="5.5" rx="1.5" />
+                      <rect x="4" y="13.5" width="16" height="5.5" rx="1.5" />
+                      <circle cx="8" cy="7.75" r="0.8" fill="currentColor" />
+                      <circle cx="8" cy="16.25" r="0.8" fill="currentColor" />
+                    </svg>
+                  </div>
+
+                  <figcaption class="stage-chip stage-nameplate">
+                    <span class="stage-nameplate-title">Sunera De Silva</span>
+                    <span class="stage-nameplate-meta mono-label">IT UNDERGRADUATE · UOM</span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 03: About -->
+          <section id="about" class="section-padding section-divider">
+            <div class="container">
+              <div class="section-heading reveal-on-scroll">
+                <p class="section-index">02 / ABOUT</p>
+                <h2>A little about what drives me.</h2>
+              </div>
+
+              <div class="about-grid">
+                <div class="about-story reveal-on-scroll">
+                  <p class="about-lead">
+                    I like building software that feels <mark class="magic-highlighter">calm, intentional, and genuinely
+                      helpful</mark> to the people using it.
+                  </p>
+                  <p>
+                    As an Information Technology undergraduate at the University of Moratuwa, most of my time goes into
+                    understanding how well-crafted interfaces connect to resilient systems underneath. I enjoy starting
+                    with
+                    small, clear ideas — sketching them out in code, learning what breaks, and refining them until they
+                    feel
+                    effortless.
+                  </p>
+                  <p>
+                    Right now, I’m focused on strengthening my foundations across full-stack web development while
+                    exploring
+                    Linux, networking, and cloud infrastructure. I believe good engineering is quiet, patient, and
+                    grounded in
+                    curiosity.
+                  </p>
+
+                  <dl class="about-highlights">
+                    <div class="about-highlight-item">
+                      <dt class="mono-label">Based in</dt>
+                      <dd>Moratuwa, Sri Lanka</dd>
+                    </div>
+                    <div class="about-highlight-item">
+                      <dt class="mono-label">Degree</dt>
+                      <dd>B.Sc. (Hons) in IT</dd>
+                    </div>
+                    <div class="about-highlight-item">
+                      <dt class="mono-label">Focus</dt>
+                      <dd>Web, Systems &amp; Cloud</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="about-cards reveal-on-scroll">
+                  <article class="info-card magic-card">
+                    <div class="info-card-body">
+                      <span class="info-card-label mono-label">01 · Education</span>
+                      <h3>University of Moratuwa</h3>
+                      <p>Undergraduate in Information Technology, building a strong footing in software and systems.</p>
+                    </div>
+                    <div class="info-card-thumb">
+                      <img src="assets/about/uom-crest.jpg" alt="University of Moratuwa crest" width="447" height="447"
+                        loading="lazy" class="info-card-img info-card-img-contain">
+                    </div>
+                  </article>
+
+                  <article class="info-card magic-card">
+                    <div class="info-card-body">
+                      <span class="info-card-label mono-label">02 · Interests</span>
+                      <h3>Software &amp; systems</h3>
+                      <p>Clean web architecture, thoughtful product design, and how infrastructure scales quietly.</p>
+                    </div>
+                    <div class="info-card-thumb">
+                      <img src="assets/about/system-design.jpg"
+                        alt="System design diagram covering architecture, data, reliability, scalability, and security"
+                        width="549" height="489" loading="lazy" class="info-card-img info-card-img-contain">
+                    </div>
+                  </article>
+
+                  <article class="info-card magic-card">
+                    <div class="info-card-body">
+                      <span class="info-card-label mono-label">03 · Currently</span>
+                      <h3>Learning &amp; building</h3>
+                      <p>Shipping small web tools, sharpening React &amp; Python skills, and exploring DevOps basics.
+                      </p>
+                    </div>
+                    <div class="info-card-thumb">
+                      <img src="assets/about/learning-building.jpg"
+                        alt="Illustration of people assembling puzzle pieces together" width="1080" height="721"
+                        loading="lazy" class="info-card-img info-card-img-cover">
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 04: Technologies -->
+          <section id="technologies" class="section-padding section-divider">
+            <div class="container">
+              <div class="section-heading reveal-on-scroll">
+                <p class="section-index">03 / TECHNOLOGIES</p>
+                <h2>Tools I work with.</h2>
+              </div>
+
+              <div class="tech-grid reveal-on-scroll">
+                <!-- Frontend -->
+                <article class="tech-category magic-card">
+                  <h3 class="tech-category-title mono-label">Frontend</h3>
+                  <ul class="tech-list">
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <path d="M4 3l1.45 16.2L12 21l6.55-1.8L20 3H4Z" fill="#E34F26" />
+                        <path d="M12 4.3v15.3l5.3-1.46L18.5 4.3H12Z" fill="#EF652A" />
+                        <path
+                          d="M7.2 7.5h9.6l-.2 2.1H9.5l.2 2.1h6.7l-.5 5.4L12 18.2l-3.9-1.1-.25-2.8h2.05l.13 1.4 1.97.55 1.95-.55.22-2.25H7.75L7.2 7.5Z"
+                          fill="#FFFFFF" />
+                      </svg>
+                      <span>HTML</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <path d="M4 3l1.45 16.2L12 21l6.55-1.8L20 3H4Z" fill="#1572B6" />
+                        <path d="M12 4.3v15.3l5.3-1.46L18.5 4.3H12Z" fill="#33A9DC" />
+                        <path
+                          d="M7.3 7.5h9.4l-.2 2.1h-4.5v.02l4.3 1.8-.45 5.7L12 18.2l-3.85-1.1-.25-2.7h2.05l.12 1.35 1.93.55 1.95-.55.2-2.25H8.2l-.18-2 3.98-1.65H7.5L7.3 7.5Z"
+                          fill="#FFFFFF" />
+                      </svg>
+                      <span>CSS</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3.2" fill="#F7DF1E" />
+                        <path
+                          d="M11.1 12.2v4.3c0 1.4-.8 2.2-2.1 2.2-.9 0-1.6-.4-2-1.1l1.25-.75c.22.4.45.65.85.65.42 0 .65-.2.65-.85v-4.45h1.35Zm2.2 4.65c.45.6 1.05.95 1.85.95.75 0 1.25-.35 1.25-.85 0-.55-.42-.8-1.4-1.18l-.48-.18c-1.1-.42-1.78-1-1.78-2.08 0-1.15.92-1.95 2.3-1.95 1.05 0 1.82.38 2.3 1.25l-1.2.72c-.28-.45-.6-.65-1.1-.65-.48 0-.8.25-.8.6 0 .45.32.68 1.2.98l.48.18c1.28.45 2.02 1.05 2.02 2.22 0 1.28-1.02 2.1-2.48 2.1-1.38 0-2.32-.62-2.8-1.48l1.14-.67Z"
+                          fill="#181818" />
+                      </svg>
+                      <span>JavaScript</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="2.1" fill="#61DAFB" />
+                        <ellipse cx="12" cy="12" rx="9.2" ry="3.8" stroke="#61DAFB" stroke-width="1.5" />
+                        <ellipse cx="12" cy="12" rx="9.2" ry="3.8" stroke="#61DAFB" stroke-width="1.5"
+                          transform="rotate(60 12 12)" />
+                        <ellipse cx="12" cy="12" rx="9.2" ry="3.8" stroke="#61DAFB" stroke-width="1.5"
+                          transform="rotate(120 12 12)" />
+                      </svg>
+                      <span>React</span>
+                    </li>
+                  </ul>
+                </article>
+
+                <!-- Backend -->
+                <article class="tech-category magic-card">
+                  <h3 class="tech-category-title mono-label">Backend</h3>
+                  <ul class="tech-list">
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <path
+                          d="M11.9 3C8.9 3 9.1 4.3 9.1 4.3v1.9h5.7v.6H6.9C4.7 6.8 3 8.1 3 11.4c0 3.3 1.5 4.4 3.5 4.4h1.3v-2.1c0-1.4 1.2-2.7 2.8-2.7h4.6c1.3 0 2.3-1 2.3-2.3V5.4C17.5 3.9 16.2 3 11.9 3ZM9.6 4.4c.5 0 .9.4.9.9s-.4.9-.9.9-.9-.4-.9-.9.4-.9.9-.9Z"
+                          fill="#3776AB" />
+                        <path
+                          d="M12.1 21c3 0 2.8-1.3 2.8-1.3v-1.9H9.2v-.6h7.9c2.2 0 3.9-1.3 3.9-4.6 0-3.3-1.5-4.4-3.5-4.4h-1.3v2.1c0 1.4-1.2 2.7-2.8 2.7H8.8c-1.3 0-2.3 1-2.3 2.3v3.3c0 1.5 1.3 2.4 5.6 2.4Zm2.3-1.4c-.5 0-.9-.4-.9-.9s.4-.9.9-.9.9.4.9.9-.4.9-.9.9Z"
+                          fill="#FFD43B" />
+                      </svg>
+                      <span>Python</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <ellipse cx="12" cy="12" rx="10" ry="6.2" fill="#777BB4" />
+                        <path
+                          d="M5.6 14.5l.9-4.7h2.1c1 0 1.6.5 1.4 1.5-.2 1-.9 1.6-2 1.6h-.9l-.3 1.6H5.6Zm1.7-2.6h.6c.5 0 .8-.2.9-.7.1-.4-.1-.6-.6-.6h-.6l-.3 1.3Zm3.2 2.6l.9-4.7h1.2l-.2 1.1h.9c.9 0 1.3.4 1.1 1.3l-.5 2.3h-1.2l.4-2c.1-.4 0-.5-.4-.5h-.8l-.5 2.5h-1.1Zm4.1 0l.9-4.7h2.1c1 0 1.6.5 1.4 1.5-.2 1-.9 1.6-2 1.6h-.9l-.3 1.6h-1.2Zm1.7-2.6h.6c.5 0 .8-.2.9-.7.1-.4-.1-.6-.6-.6h-.6l-.3 1.3Z"
+                          fill="#FFFFFF" />
+                      </svg>
+                      <span>PHP</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5L12 2.5Z" fill="#5FA04E" />
+                        <path d="M12 2.5l8.2 4.75v9.5L12 21.5V2.5Z" fill="#468A38" />
+                        <path d="M9.4 14.8V9.2h1.3l2.6 3.5V9.2h1.3v5.6h-1.3l-2.6-3.5v3.5H9.4Z" fill="#FFFFFF" />
+                      </svg>
+                      <span>Node.js</span>
+                    </li>
+                  </ul>
+                </article>
+
+                <!-- Database -->
+                <article class="tech-category magic-card">
+                  <h3 class="tech-category-title mono-label">Database</h3>
+                  <ul class="tech-list">
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <ellipse cx="12" cy="6.2" rx="7.2" ry="2.7" fill="#00758F" />
+                        <path
+                          d="M4.8 6.2v4.6c0 1.5 3.2 2.7 7.2 2.7s7.2-1.2 7.2-2.7V6.2c0 1.5-3.2 2.7-7.2 2.7s-7.2-1.2-7.2-2.7Z"
+                          fill="#0094B5" />
+                        <path
+                          d="M4.8 11.4v5.8c0 1.5 3.2 2.7 7.2 2.7s7.2-1.2 7.2-2.7v-5.8c0 1.5-3.2 2.7-7.2 2.7s-7.2-1.2-7.2-2.7Z"
+                          fill="#F29111" />
+                      </svg>
+                      <span>MySQL</span>
+                    </li>
+                  </ul>
+                </article>
+
+                <!-- Tools -->
+                <article class="tech-category magic-card">
+                  <h3 class="tech-category-title mono-label">Tools</h3>
+                  <ul class="tech-list">
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <rect x="4.5" y="4.5" width="15" height="15" rx="2.4" transform="rotate(45 12 12)"
+                          fill="#F05032" />
+                        <circle cx="9.6" cy="9.4" r="1.4" fill="#FFFFFF" />
+                        <circle cx="9.6" cy="14.9" r="1.4" fill="#FFFFFF" />
+                        <circle cx="14.8" cy="12" r="1.4" fill="#FFFFFF" />
+                        <path d="M9.6 9.4v5.5M9.6 9.4c2.4 0 3.7 1.1 5.2 2.6" stroke="#FFFFFF" stroke-width="1.4"
+                          stroke-linecap="round" />
+                      </svg>
+                      <span>Git</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" fill="#24292F" />
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                          d="M12 4.5a7.5 7.5 0 0 0-2.37 14.61c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.87-.84-1.1-.84-1.1-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.77.82 2.2.63.07-.49.27-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.77a7.2 7.2 0 0 1 3.78 0c1.44-.97 2.08-.77 2.08-.77.41 1.04.15 1.81.07 2 .49.53.78 1.21.78 2.03 0 2.9-1.77 3.54-3.45 3.72.27.24.51.7.51 1.42v2.1c0 .2.14.43.52.36A7.5 7.5 0 0 0 12 4.5Z"
+                          fill="#FFFFFF" />
+                      </svg>
+                      <span>GitHub</span>
+                    </li>
+                    <li class="tech-item">
+                      <svg class="tech-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                        <path d="M16.8 3.6L20.5 5.4v13.2l-3.7 1.8-9.3-8.4 9.3-8.4Z" fill="#007ACC" />
+                        <path d="M16.8 3.6L7.5 12l-3-2.3-1.5.9 2.9 1.4-2.9 1.4 1.5.9 3-2.3 9.3 8.4V3.6Z"
+                          fill="#1F9CF0" />
+                        <path d="M16.8 3.6l3.7 1.8v13.2l-3.7 1.8V3.6Z" fill="#0065A9" />
+                      </svg>
+                      <span>VS Code</span>
+                    </li>
+                  </ul>
+                </article>
+              </div>
+
+              <aside class="exploring-bar reveal-on-scroll" aria-label="Currently exploring technologies">
+                <span class="exploring-label mono-label">CURRENTLY EXPLORING</span>
+                <p class="exploring-items">
+                  <span>Linux</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span>Networking</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span>Cloud</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span>DevOps</span>
+                </p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- Section 05: Featured Projects (Interactive React Island) -->
+          <section id="projects" class="section-padding section-divider">
+            <div class="container">
+              <div class="section-heading reveal-on-scroll">
+                <p class="section-index">04 / PROJECTS</p>
+                <h2>Some things I’ve been building.</h2>
+              </div>
+
+              <div id="projects-root">
+                <!-- Static fallback if JS is unavailable; replaced by React island -->
+                <div class="projects-grid">
+                  <article class="project-card project-card-featured">
+                    <div class="project-preview">
+                      <img src="assets/projects/oneline-ai.jpg" alt="OneLine AI dark minimalist chat interface"
+                        width="1917" height="867" loading="lazy" class="project-preview-img">
+                    </div>
+                    <div class="project-body">
+                      <p class="project-index mono-label">01 / AI APPLICATION</p>
+                      <h3>OneLine AI</h3>
+                      <p>An AI-powered web app that turns conversations into crisp, single-sentence answers.</p>
+                      <p class="project-stack mono-label">HTML · CSS · JavaScript · Python (Flask) · Groq API · Vercel
+                      </p>
+                    </div>
+                  </article>
+                  <article class="project-card">
+                    <div class="project-preview">
+                      <img src="assets/projects/scamshield-ai.png" alt="ScamShield AI Streamlit triage interface"
+                        width="1917" height="867" loading="lazy" class="project-preview-img">
+                    </div>
+                    <div class="project-body">
+                      <p class="project-index mono-label">02 / AI &amp; CYBERSECURITY</p>
+                      <h3>ScamShield AI</h3>
+                      <p>Rapid-response AI triage agent that evaluates suspicious messages, SMS, and emails in real
+                        time.</p>
+                      <p class="project-stack mono-label">Python · Streamlit · Groq · Pydantic</p>
+                    </div>
+                  </article>
+                  <article class="project-card">
+                    <div class="project-preview">
+                      <img src="assets/projects/deadline-os.jpg" alt="DeadlineOS student productivity dashboard"
+                        width="1917" height="867" loading="lazy" class="project-preview-img">
+                    </div>
+                    <div class="project-body">
+                      <p class="project-index mono-label">03 / PRODUCTIVITY</p>
+                      <h3>DeadlineOS</h3>
+                      <p>A calm, unified academic and personal deadline management platform designed to help students
+                        stay
+                        organized.</p>
+                      <p class="project-stack mono-label">React · Vite · JavaScript</p>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 06: Journey & Experiences (Swiper Carousel Slider) -->
+          <section id="journey" class="section-padding section-divider">
+            <div class="container">
+              <div class="journey-header-row reveal-on-scroll">
+                <div class="section-heading">
+                  <p class="section-index">05 / JOURNEY</p>
+                  <h2>The journey so far.</h2>
+                </div>
+
+                <div class="swiper-nav-buttons" aria-label="Journey carousel controls">
+                  <button type="button" class="swiper-arrow-btn" id="journey-prev" aria-label="Previous milestone">
+                    <svg class="ri-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"
+                      aria-hidden="true">
+                      <path
+                        d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z" />
+                    </svg>
+                  </button>
+                  <button type="button" class="swiper-arrow-btn" id="journey-next" aria-label="Next milestone">
+                    <svg class="ri-icon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"
+                      aria-hidden="true">
+                      <path
+                        d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="swiper journey-swiper reveal-on-scroll" id="journey-swiper">
+                <div class="swiper-wrapper">
+                  <article class="swiper-slide journey-card">
+                    <div class="journey-media-placeholder" aria-label="Placeholder for University of Moratuwa photo">
+                      <svg class="placeholder-icon" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <circle cx="8.5" cy="10" r="1.5" />
+                        <path d="M21 15l-4.5-4.5L9 18" />
+                      </svg>
+                      <span class="mono-label">Add photo · Campus / UOM</span>
+                    </div>
+                    <div class="journey-card-body">
+                      <span class="journey-year mono-label">2026</span>
+                      <h3>University of Moratuwa</h3>
+                      <p>Started undergraduate studies in Information Technology, diving into programming fundamentals,
+                        computer systems, and collaborative software engineering.</p>
+                    </div>
+                  </article>
+
+                  <article class="swiper-slide journey-card">
+                    <div class="journey-media-placeholder" aria-label="Placeholder for Project NEXUS photo">
+                      <svg class="placeholder-icon" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <circle cx="8.5" cy="10" r="1.5" />
+                        <path d="M21 15l-4.5-4.5L9 18" />
+                      </svg>
+                      <span class="mono-label">Add photo · Project NEXUS</span>
+                    </div>
+                    <div class="journey-card-body">
+                      <span class="journey-year mono-label">2026</span>
+                      <h3>Project NEXUS</h3>
+                      <p>Co-chairperson experience coordinating an inter-university technology competition—managing
+                        timelines, teams, and event execution.</p>
+                    </div>
+                  </article>
+
+                  <article class="swiper-slide journey-card">
+                    <div class="journey-media-placeholder" aria-label="Placeholder for Personal Projects photo">
+                      <svg class="placeholder-icon" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <circle cx="8.5" cy="10" r="1.5" />
+                        <path d="M21 15l-4.5-4.5L9 18" />
+                      </svg>
+                      <span class="mono-label">Add photo · Building &amp; Shipping</span>
+                    </div>
+                    <div class="journey-card-body">
+                      <span class="journey-year mono-label">2026</span>
+                      <h3>Personal projects</h3>
+                      <p>Designed, built, and deployed AI and productivity web apps including OneLine AI, ScamShield AI,
+                        and DeadlineOS from scratch.</p>
+                    </div>
+                  </article>
+
+                  <article class="swiper-slide journey-card">
+                    <div class="journey-media-placeholder" aria-label="Placeholder for Continuous Learning photo">
+                      <svg class="placeholder-icon" viewBox="0 0 24 24" width="28" height="28" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                        <circle cx="8.5" cy="10" r="1.5" />
+                        <path d="M21 15l-4.5-4.5L9 18" />
+                      </svg>
+                      <span class="mono-label">Add photo · Systems &amp; Cloud</span>
+                    </div>
+                    <div class="journey-card-body">
+                      <span class="journey-year mono-label">Ongoing</span>
+                      <h3>Learning &amp; systems</h3>
+                      <p>Exploring software engineering, Linux tooling, networking fundamentals, and modern cloud
+                        deployment workflows.</p>
+                    </div>
+                  </article>
+                </div>
+
+                <div class="swiper-pagination journey-pagination" id="journey-pagination"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 07: Contact -->
+          <section id="contact" class="section-padding section-divider">
+            <div class="container contact-wrap reveal-on-scroll">
+              <div class="contact-intro">
+                <p class="section-index">06 / CONTACT</p>
+                <h2>Let’s create something meaningful.</h2>
+                <p class="contact-copy">
+                  Always open to thoughtful conversations, student collaborations, internships, or simply talking about
+                  software and design.
+                </p>
+
+                <ul class="contact-links">
+                  <li>
+                    <a href="https://github.com/XsUNERA" target="_blank" rel="noopener noreferrer" class="contact-link">
+                      <span class="contact-link-meta">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                          aria-hidden="true">
+                          <circle cx="12" cy="12" r="9.5" fill="#24292F" />
+                          <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M12 4.5a7.5 7.5 0 0 0-2.37 14.61c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.87-.84-1.1-.84-1.1-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.77.82 2.2.63.07-.49.27-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.77a7.2 7.2 0 0 1 3.78 0c1.44-.97 2.08-.77 2.08-.77.41 1.04.15 1.81.07 2 .49.53.78 1.21.78 2.03 0 2.9-1.77 3.54-3.45 3.72.27.24.51.7.51 1.42v2.1c0 .2.14.43.52.36A7.5 7.5 0 0 0 12 4.5Z"
+                            fill="#FFFFFF" />
+                        </svg>
+                        <span class="contact-link-name">GitHub</span>
+                      </span>
+                      <span class="contact-link-handle">
+                        <span>@XsUNERA</span>
+                        <svg class="ri-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"
+                          aria-hidden="true">
+                          <path
+                            d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" />
+                        </svg>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.linkedin.com/in/suneradesilva/" target="_blank" rel="noopener noreferrer"
+                      class="contact-link">
+                      <span class="contact-link-meta">
+                        <svg class="contact-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                          aria-hidden="true">
+                          <rect x="2.5" y="2.5" width="19" height="19" rx="4.2" fill="#0A66C2" />
+                          <circle cx="7.8" cy="8.1" r="1.35" fill="#FFFFFF" />
+                          <rect x="6.6" y="10.6" width="2.4" height="7.2" rx="0.6" fill="#FFFFFF" />
+                          <path
+                            d="M11.2 10.6h2.3v1c.5-.7 1.3-1.2 2.4-1.2 1.9 0 3 1.2 3 3.4v4h-2.4v-3.5c0-1.1-.4-1.7-1.3-1.7-.9 0-1.5.6-1.5 1.7v3.5h-2.4v-7.2Z"
+                            fill="#FFFFFF" />
+                        </svg>
+                        <span class="contact-link-name">LinkedIn</span>
+                      </span>
+                      <span class="contact-link-handle">
+                        <span>in/suneradesilva</span>
+                        <svg class="ri-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"
+                          aria-hidden="true">
+                          <path
+                            d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" />
+                        </svg>
+                      </span>
+                    </a>
+                  </li>
+                  <li>
+                    <div class="contact-link contact-link-email">
+                      <a href="mailto:desilvasunera2005@gmail.com" class="contact-email-anchor">
+                        <span class="contact-link-meta">
+                          <svg class="contact-icon" viewBox="0 0 24 24" width="22" height="22" fill="none"
+                            aria-hidden="true">
+                            <rect x="2.5" y="4.5" width="19" height="15" rx="3" fill="#FFFFFF" stroke="#E2E8F0" />
+                            <path d="M3 7.2V17c0 1 .8 1.8 1.8 1.8h2V10.6L3 7.2Z" fill="#4285F4" />
+                            <path d="M21 7.2V17c0 1-.8 1.8-1.8 1.8h-2v-8.2L21 7.2Z" fill="#34A853" />
+                            <path d="M17.2 10.6V6.2L12 10.2 6.8 6.2v4.4L12 14.5l5.2-3.9Z" fill="#EA4335" />
+                            <path d="M17.2 6.2v4.4L21 7.2c.5-.4.3-1.7-.8-1.7-.6 0-1.2.2-1.7.5l-1.3.9Z" fill="#FBBC05" />
+                            <path d="M6.8 6.2v4.4L3 7.2c-.5-.4-.3-1.7.8-1.7.6 0 1.2.2 1.7.5l1.3.9Z" fill="#C5221F" />
+                          </svg>
+                          <span class="contact-link-name">Email</span>
+                        </span>
+                        <span class="contact-link-handle">
+                          <span>desilvasunera2005@gmail.com</span>
+                          <svg class="ri-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor"
+                            aria-hidden="true">
+                            <path
+                              d="M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z" />
+                          </svg>
+                        </span>
+                      </a>
+                      <button type="button" class="copy-email-btn" id="copy-email-btn"
+                        data-email="desilvasunera2005@gmail.com">
+                        Copy
+                      </button>
+                    </div>
+                  </li>
+                </ul>
+                <p class="visually-hidden" id="live-status" aria-live="polite"></p>
+              </div>
+
+              <div class="contact-form-card magic-card">
+                <div class="magic-border-beam" aria-hidden="true"></div>
+                <p class="mono-label form-eyebrow">SEND A MESSAGE</p>
+                <h3 class="form-title">Drop a quick note</h3>
+                <form class="contact-form" id="contact-form">
+                  <div class="form-field">
+                    <label for="contact-name">Name</label>
+                    <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your name"
+                      required>
+                  </div>
+                  <div class="form-field">
+                    <label for="contact-email">Email</label>
+                    <input id="contact-email" name="email" type="email" inputmode="email" autocomplete="email"
+                      placeholder="you@example.com" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="contact-message">Message</label>
+                    <textarea id="contact-message" name="message" rows="4"
+                      placeholder="Tell me about your idea, collaboration, or just say hello..." required></textarea>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                      Send message
+                      <span class="btn-arrow" aria-hidden="true">
+                        <svg class="ri-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                          <path
+                            d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+                        </svg>
+                      </span>
+                    </button>
+                    <p class="form-status" id="form-status" aria-live="polite"></p>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="site-footer">
+          <div class="container footer-inner">
+            <p>© 2026 Sunera De Silva. Built with curiosity.</p>
+            <a href="#home" class="back-to-top mono-label">
+              <span>Back to top</span>
+              <svg class="ri-icon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M13.0001 7.82843V20H11.0001V7.82843L5.63614 13.1924L4.22192 11.7782L12.0001 4L19.7783 11.7782L18.3641 13.1924L13.0001 7.82843Z" />
+              </svg>
+            </a>
+          </div>
+        </footer>
+
+        <!-- Subtle desktop cursor detail (purely decorative) -->
+        <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 </body>
+
 </html>

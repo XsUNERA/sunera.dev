@@ -1,6 +1,6 @@
 /**
  * SUNERA.DEV — Featured Projects Interactive React Island
- * Uses React 18 for calm category filtering and a native <dialog> detail modal.
+ * Uses React 18 + Swiper.js Card Stack ('cards' effect) + native <dialog> modal.
  */
 
 (function () {
@@ -17,139 +17,93 @@
     {
       id: 'oneline-ai',
       index: '01 / AI APPLICATION',
+      date: 'Oct 2026',
       category: 'AI Application',
       featured: true,
       title: 'OneLine AI',
       summary:
-        'An AI-powered application that turns conversations into concise, one-sentence responses.',
+        'An AI-powered web app that turns conversations into crisp, single-sentence answers.',
       notes:
-        'Built around the idea that AI tools do not always need walls of text. OneLine AI distills multi-turn prompts into a single, clear sentence using low-latency inference.',
+        'Inspired by the CS50x introductory lecture, OneLine AI started as a terminal-based chatbot before evolving into my first deployed full-stack AI web app. Connected an HTML, CSS, and JavaScript workspace to a Python (Flask) backend powered by Groq API, then resolved Vercel deployment hurdles via a clean GitHub setup.',
       highlights: [
-        'Flask backend handling prompt constraints and concise response formatting',
-        'Groq API integration for fast conversational turnaround',
-        'Minimalist frontend focused on readability over visual clutter',
+        'Distraction-free single-sentence response mode backed by Groq API',
+        'Full-stack integration connecting HTML/CSS/JS frontend to a Python (Flask) backend',
+        'Publicly deployed on Vercel with Git & GitHub version control',
       ],
-      stack: ['Python', 'Flask', 'Groq API', 'JavaScript'],
-      liveUrl: 'https://github.com/suneradesilva',
-      repoUrl: 'https://github.com/suneradesilva',
-      artwork: 'oneline',
+      stack: ['HTML', 'CSS', 'JavaScript', 'Python (Flask)', 'Groq API', 'Vercel'],
+      liveUrl: 'https://one-line-ai-d3i1.vercel.app/',
+      repoUrl: 'https://github.com/XsUNERA/OneLineAI',
+      image: 'assets/projects/oneline-ai.jpg',
+      imageAlt: 'OneLine AI dark minimalist chat interface showing One question. One clear answer.',
+    },
+    {
+      id: 'scamshield-ai',
+      index: '02 / AI & CYBERSECURITY',
+      date: 'Jul 2026',
+      category: 'AI & Security',
+      featured: false,
+      title: 'ScamShield AI',
+      summary:
+        'Rapid-response AI triage agent that evaluates suspicious messages, SMS, and emails in real time.',
+      notes:
+        'Built to help people quickly assess fast-evolving phishing and social-engineering tactics. Powered by Groq LPU inference with Pydantic structured JSON validation to classify threat tiers, score manipulation pressure, extract red flags, and surface actionable containment steps.',
+      highlights: [
+        'Instant threat classification across Critical, High, Medium, and Low risk tiers',
+        'Urgency & psychological manipulation scoring on a 1–10 scale',
+        'Red flag extraction for spoofed links, impersonation cues, and suspicious demands',
+        'Step-by-step incident response plan deployed on Streamlit Community Cloud',
+      ],
+      stack: ['Python', 'Streamlit', 'Groq', 'Pydantic', 'GitHub CI/CD'],
+      liveUrl: 'https://scamsheild-ai.streamlit.app/',
+      repoUrl: 'https://github.com/XsUNERA/ScamSheild-AI',
+      image: 'assets/projects/scamshield-ai.png',
+      imageAlt: 'ScamShield AI Streamlit app interface for analyzing suspicious messages and threats.',
     },
     {
       id: 'deadline-os',
-      index: '02 / PRODUCTIVITY',
+      index: '03 / PRODUCTIVITY',
+      date: '2026',
       category: 'Productivity',
       featured: false,
       title: 'DeadlineOS',
       summary:
-        'An academic and personal deadline management platform designed to help students stay organized.',
+        'A calm, unified academic and personal deadline management platform designed to help students stay organized.',
       notes:
-        'Designed for university life where coursework, club responsibilities, and personal projects overlap. Emphasizes calm prioritization instead of noisy notifications.',
+        'Designed for university life where coursework, personal routines, and club commitments overlap. Features a quiet dashboard with focus streaks, next critical priority cards, and due-today / upcoming / overdue tracking.',
       highlights: [
-        'Component-driven React UI with fast Vite bundling',
-        'Clear timeline grouping for upcoming modules and milestones',
-        'Calm visual hierarchy built for daily focus',
+        'Unified student dashboard with Today, Upcoming, Overdue, and Completed views',
+        'Priority triage cards surfacing critical academic and club deadlines',
+        'Component-driven React UI bundled cleanly with Vite',
       ],
       stack: ['React', 'Vite', 'JavaScript'],
       liveUrl: null,
-      repoUrl: 'https://github.com/suneradesilva',
-      artwork: 'deadline',
-    },
-    {
-      id: 'codemotion',
-      index: '03 / DEVELOPER TOOL',
-      category: 'Developer Tool',
-      featured: false,
-      title: 'CodeMotion',
-      summary:
-        'An exploration of visualizing code execution and program flow.',
-      notes:
-        'An interactive frontend experiment focused on making abstract execution steps, call stacks, and state transitions easier to see and reason about.',
-      highlights: [
-        'Step-by-step visual flow representation in the browser',
-        'Vanilla JavaScript state modeling with clean SVG rendering',
-        'Built as a learning aid for understanding execution order',
-      ],
-      stack: ['JavaScript', 'Frontend visualization'],
-      liveUrl: null,
-      repoUrl: 'https://github.com/suneradesilva',
-      artwork: 'codemotion',
-    },
-    {
-      id: 'experiments',
-      index: '04 / EXPERIMENT',
-      category: 'Experiment',
-      featured: false,
-      title: 'More experiments coming soon.',
-      summary:
-        'A space for smaller experiments, prototypes and things you’re learning.',
-      notes:
-        'Small weekend prototypes exploring Linux tooling, cloud deployments, and calm interface micro-interactions as I continue my studies at Moratuwa.',
-      highlights: [
-        'Ongoing sandbox for systems, networking, and web UI notes',
-        'Iterating in public as new concepts turn into small tools',
-      ],
-      stack: ['Linux', 'Cloud', 'Web UI'],
-      liveUrl: null,
       repoUrl: null,
-      artwork: 'experiment',
+      image: 'assets/projects/deadline-os.jpg',
+      imageAlt: 'DeadlineOS light productivity dashboard showing focus streak, priority card, and task metrics.',
     },
   ];
 
-  var CATEGORIES = ['All', 'AI Application', 'Productivity', 'Developer Tool', 'Experiment'];
+  var CATEGORIES = ['All', 'AI Application', 'AI & Security', 'Productivity'];
 
-  function ProjectArtwork(props) {
-    var type = props.type;
+  var REMIX_ARROW_PATHS = {
+    right: 'M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z',
+    left: 'M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z',
+    upRight: 'M16.0037 9.41421L7.39712 18.0208L5.98291 16.6066L14.5895 8H7.00373V6H18.0037V17H16.0037V9.41421Z',
+  };
 
-    if (type === 'oneline') {
-      return e(
-        'svg',
-        { viewBox: '0 0 360 200', fill: 'none', className: 'project-svg', 'aria-hidden': 'true' },
-        e('rect', { x: 46, y: 34, width: 268, height: 132, rx: 14, fill: 'var(--bg-surface)', stroke: 'var(--border-subtle)' }),
-        e('rect', { x: 68, y: 58, width: 112, height: 10, rx: 5, fill: 'var(--border-subtle)' }),
-        e('rect', { x: 68, y: 78, width: 164, height: 10, rx: 5, fill: 'var(--border-subtle)' }),
-        e('path', { d: 'M68 112h224', stroke: 'var(--border-subtle)', strokeDasharray: '4 4' }),
-        e('circle', { cx: 74, cy: 135, r: 5, fill: 'var(--accent)' }),
-        e('rect', { x: 90, y: 130, width: 190, height: 10, rx: 5, fill: 'var(--accent)', opacity: '0.85' })
-      );
-    }
-
-    if (type === 'deadline') {
-      return e(
-        'svg',
-        { viewBox: '0 0 360 200', fill: 'none', className: 'project-svg', 'aria-hidden': 'true' },
-        e('rect', { x: 46, y: 32, width: 268, height: 136, rx: 14, fill: 'var(--bg-surface)', stroke: 'var(--border-subtle)' }),
-        e('rect', { x: 66, y: 54, width: 228, height: 26, rx: 7, fill: 'var(--bg-canvas)', stroke: 'var(--border-subtle)' }),
-        e('circle', { cx: 82, cy: 67, r: 5, stroke: 'var(--accent)', strokeWidth: '1.8' }),
-        e('rect', { x: 98, y: 63, width: 96, height: 8, rx: 4, fill: 'var(--text-primary)', opacity: '0.65' }),
-        e('rect', { x: 244, y: 63, width: 34, height: 8, rx: 4, fill: 'var(--accent)', opacity: '0.7' }),
-        e('rect', { x: 66, y: 90, width: 228, height: 26, rx: 7, fill: 'var(--bg-canvas)', stroke: 'var(--border-subtle)' }),
-        e('circle', { cx: 82, cy: 103, r: 5, fill: 'var(--accent)' }),
-        e('rect', { x: 98, y: 99, width: 120, height: 8, rx: 4, fill: 'var(--text-muted)', opacity: '0.45' }),
-        e('rect', { x: 66, y: 126, width: 228, height: 26, rx: 7, fill: 'var(--bg-canvas)', stroke: 'var(--border-subtle)' }),
-        e('circle', { cx: 82, cy: 139, r: 5, stroke: 'var(--border-strong)', strokeWidth: '1.8' }),
-        e('rect', { x: 98, y: 135, width: 82, height: 8, rx: 4, fill: 'var(--text-muted)', opacity: '0.45' })
-      );
-    }
-
-    if (type === 'codemotion') {
-      return e(
-        'svg',
-        { viewBox: '0 0 360 200', fill: 'none', className: 'project-svg', 'aria-hidden': 'true' },
-        e('rect', { x: 52, y: 74, width: 64, height: 52, rx: 10, fill: 'var(--bg-surface)', stroke: 'var(--border-subtle)' }),
-        e('rect', { x: 148, y: 46, width: 64, height: 48, rx: 10, fill: 'var(--bg-surface)', stroke: 'var(--accent)', strokeWidth: '1.6' }),
-        e('rect', { x: 148, y: 110, width: 64, height: 48, rx: 10, fill: 'var(--bg-surface)', stroke: 'var(--border-subtle)' }),
-        e('rect', { x: 244, y: 74, width: 64, height: 52, rx: 10, fill: 'var(--bg-surface)', stroke: 'var(--border-subtle)' }),
-        e('path', { d: 'M116 100c16 0 16-30 32-30M116 100c16 0 16 34 32 34M212 70c16 0 16 30 32 30', stroke: 'var(--accent)', strokeWidth: '1.6', strokeLinecap: 'round' }),
-        e('circle', { cx: 180, cy: 70, r: 5, fill: 'var(--accent)' })
-      );
-    }
-
+  function RemixArrow(props) {
+    var size = props.size || 16;
     return e(
       'svg',
-      { viewBox: '0 0 360 200', fill: 'none', className: 'project-svg', 'aria-hidden': 'true' },
-      e('circle', { cx: 180, cy: 100, r: 52, stroke: 'var(--border-strong)', strokeDasharray: '5 5' }),
-      e('circle', { cx: 180, cy: 100, r: 28, fill: 'var(--bg-surface)', stroke: 'var(--accent)', strokeWidth: '1.5' }),
-      e('path', { d: 'M180 89v22M169 100h22', stroke: 'var(--accent-text)', strokeWidth: '1.6', strokeLinecap: 'round' })
+      {
+        className: 'ri-icon',
+        viewBox: '0 0 24 24',
+        width: size,
+        height: size,
+        fill: 'currentColor',
+        'aria-hidden': 'true',
+      },
+      e('path', { d: REMIX_ARROW_PATHS[props.dir || 'right'] })
     );
   }
 
@@ -163,6 +117,10 @@
     var setSelectedProject = modalState[1];
 
     var dialogRef = useRef(null);
+    var swiperRef = useRef(null);
+    var prevRef = useRef(null);
+    var nextRef = useRef(null);
+    var paginationRef = useRef(null);
 
     var filteredProjects =
       activeFilter === 'All'
@@ -180,6 +138,43 @@
         dialog.close();
       }
     }
+
+    useEffect(
+      function () {
+        if (!window.Swiper || !swiperRef.current) return;
+        var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var hasMultiple = filteredProjects.length > 1;
+        var swiper = new window.Swiper(swiperRef.current, {
+          effect: 'cards',
+          loop: hasMultiple,
+          grabCursor: true,
+          speed: reducedMotion ? 0 : 420,
+          cardsEffect: {
+            perSlideOffset: 9,
+            perSlideRotate: 2.5,
+            rotate: true,
+            slideShadows: false,
+          },
+          keyboard: {
+            enabled: true,
+          },
+          navigation: {
+            prevEl: prevRef.current,
+            nextEl: nextRef.current,
+          },
+          pagination: {
+            el: paginationRef.current,
+            clickable: true,
+          },
+        });
+
+        return function () {
+          swiper.destroy(true, true);
+        };
+      },
+      [activeFilter]
+    );
 
     useEffect(
       function () {
@@ -251,87 +246,150 @@
           })
         ),
         e(
-          'span',
-          { className: 'projects-count' },
-          filteredProjects.length + (filteredProjects.length === 1 ? ' project' : ' projects')
+          'div',
+          { className: 'projects-toolbar-right' },
+          e(
+            'span',
+            { className: 'projects-count' },
+            filteredProjects.length + (filteredProjects.length === 1 ? ' project' : ' projects')
+          ),
+          filteredProjects.length > 1
+            ? e(
+                'div',
+                { className: 'swiper-nav-buttons', 'aria-label': 'Projects card stack controls' },
+                e(
+                  'button',
+                  {
+                    ref: prevRef,
+                    type: 'button',
+                    className: 'swiper-arrow-btn',
+                    'aria-label': 'Previous project card',
+                  },
+                  e(RemixArrow, { dir: 'left', size: 18 })
+                ),
+                e(
+                  'button',
+                  {
+                    ref: nextRef,
+                    type: 'button',
+                    className: 'swiper-arrow-btn',
+                    'aria-label': 'Next project card',
+                  },
+                  e(RemixArrow, { dir: 'right', size: 18 })
+                )
+              )
+            : null
         )
       ),
 
       e(
         'div',
-        { className: 'projects-grid' },
-        filteredProjects.map(function (project) {
-          return e(
-            'article',
-            { key: project.id, className: 'project-card' },
-            e(
-              'div',
-              { className: 'project-preview' },
-              e(
+        { className: 'projects-stack-stage' },
+        e(
+          'div',
+          {
+            key: activeFilter,
+            ref: swiperRef,
+            className: 'swiper projects-swiper',
+          },
+          e(
+            'div',
+            { className: 'swiper-wrapper' },
+            filteredProjects.map(function (project) {
+              return e(
                 'div',
-                { className: 'project-preview-art' },
-                e(ProjectArtwork, { type: project.artwork })
-              ),
-              project.featured
-                ? e('span', { className: 'project-badge-featured' }, 'Featured')
-                : null
-            ),
-            e(
-              'div',
-              { className: 'project-body' },
-              e('p', { className: 'project-index mono-label' }, project.index),
-              e('h3', { className: 'project-title' }, project.title),
-              e('p', { className: 'project-desc' }, project.summary),
-              e(
-                'ul',
-                { className: 'project-stack', 'aria-label': 'Technologies used' },
-                project.stack.map(function (tech) {
-                  return e('li', { key: tech, className: 'stack-pill' }, tech);
-                })
-              ),
-              e(
-                'div',
-                { className: 'project-actions' },
+                { key: project.id, className: 'swiper-slide' },
                 e(
-                  'button',
-                  {
-                    type: 'button',
-                    className: 'project-detail-btn',
-                    onClick: function () {
-                      setSelectedProject(project);
-                    },
-                  },
-                  'View details',
-                  e('span', { 'aria-hidden': 'true' }, '→')
-                ),
-                project.liveUrl
-                  ? e(
-                      'a',
-                      {
-                        href: project.liveUrl,
-                        target: '_blank',
-                        rel: 'noopener noreferrer',
-                        className: 'project-ext-link',
-                      },
-                      'Live demo ↗'
+                  'article',
+                  { className: 'project-card' },
+                  project.featured
+                    ? e('div', { className: 'magic-border-beam', 'aria-hidden': 'true' })
+                    : null,
+                  e(
+                    'div',
+                    { className: 'project-preview' },
+                    e('img', {
+                      src: project.image,
+                      alt: project.imageAlt,
+                      width: 1917,
+                      height: 867,
+                      loading: 'lazy',
+                      className: 'project-preview-img',
+                    }),
+                    project.featured
+                      ? e('span', { className: 'project-badge-featured' }, 'Featured')
+                      : null
+                  ),
+                  e(
+                    'div',
+                    { className: 'project-body' },
+                    e(
+                      'div',
+                      { className: 'project-header-meta' },
+                      e('p', { className: 'project-index mono-label' }, project.index),
+                      e('span', { className: 'mono-label' }, project.date)
+                    ),
+                    e('h3', { className: 'project-title' }, project.title),
+                    e('p', { className: 'project-desc' }, project.summary),
+                    e(
+                      'ul',
+                      { className: 'project-stack', 'aria-label': 'Technologies used' },
+                      project.stack.map(function (tech) {
+                        return e('li', { key: tech, className: 'stack-pill' }, tech);
+                      })
+                    ),
+                    e(
+                      'div',
+                      { className: 'project-actions' },
+                      e(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'project-detail-btn',
+                          onClick: function () {
+                            setSelectedProject(project);
+                          },
+                        },
+                        'View details',
+                        e(RemixArrow, { dir: 'right', size: 15 })
+                      ),
+                      project.liveUrl
+                        ? e(
+                            'a',
+                            {
+                              href: project.liveUrl,
+                              target: '_blank',
+                              rel: 'noopener noreferrer',
+                              className: 'project-ext-link',
+                            },
+                            'Live demo',
+                            e(RemixArrow, { dir: 'upRight', size: 15 })
+                          )
+                        : null,
+                      project.repoUrl
+                        ? e(
+                            'a',
+                            {
+                              href: project.repoUrl,
+                              target: '_blank',
+                              rel: 'noopener noreferrer',
+                              className: 'project-ext-link',
+                            },
+                            'GitHub',
+                            e(RemixArrow, { dir: 'upRight', size: 15 })
+                          )
+                        : null
                     )
-                  : null,
-                project.repoUrl
-                  ? e(
-                      'a',
-                      {
-                        href: project.repoUrl,
-                        target: '_blank',
-                        rel: 'noopener noreferrer',
-                        className: 'project-ext-link',
-                      },
-                      'GitHub ↗'
-                    )
-                  : null
-              )
-            )
-          );
-        })
+                  )
+                )
+              );
+            })
+          )
+        ),
+
+        filteredProjects.length > 1
+          ? e('div', { ref: paginationRef, className: 'swiper-pagination projects-pagination' })
+          : null
       ),
 
       e(
@@ -351,7 +409,11 @@
                 e(
                   'div',
                   null,
-                  e('p', { className: 'mono-label' }, selectedProject.index),
+                  e(
+                    'p',
+                    { className: 'mono-label' },
+                    selectedProject.index + ' · ' + selectedProject.date
+                  ),
                   e('h1', { id: 'project-modal-title' }, selectedProject.title)
                 ),
                 e(
@@ -382,6 +444,17 @@
               e(
                 'div',
                 { className: 'modal-body' },
+                e(
+                  'div',
+                  { className: 'modal-preview' },
+                  e('img', {
+                    src: selectedProject.image,
+                    alt: selectedProject.imageAlt,
+                    width: 1917,
+                    height: 867,
+                    className: 'modal-preview-img',
+                  })
+                ),
                 e('p', { className: 'modal-summary' }, selectedProject.summary),
                 e('p', { className: 'modal-notes' }, selectedProject.notes),
                 e(
@@ -390,7 +463,7 @@
                   e(
                     'p',
                     { className: 'modal-highlights-title mono-label' },
-                    'Key notes'
+                    'Key highlights'
                   ),
                   e(
                     'ul',
@@ -423,7 +496,8 @@
                           rel: 'noopener noreferrer',
                           className: 'btn btn-primary',
                         },
-                        'Live demo ↗'
+                        'Live demo',
+                        e(RemixArrow, { dir: 'upRight', size: 16 })
                       )
                     : null,
                   selectedProject.repoUrl
@@ -435,7 +509,8 @@
                           rel: 'noopener noreferrer',
                           className: 'btn btn-secondary',
                         },
-                        'GitHub ↗'
+                        'GitHub',
+                        e(RemixArrow, { dir: 'upRight', size: 16 })
                       )
                     : null
                 ),

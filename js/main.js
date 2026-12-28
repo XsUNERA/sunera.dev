@@ -114,6 +114,8 @@
     var progressFill = document.getElementById('intro-progress-fill');
     var percentEl = document.getElementById('intro-percent');
     var statusEl = document.getElementById('intro-status');
+    var pauseBtn = document.getElementById('intro-pause-btn');
+    var pauseLabel = document.getElementById('intro-pause-label');
     var skipBtn = document.getElementById('intro-skip-btn');
 
     var finished = false;
@@ -123,6 +125,12 @@
     var globeRafId = null;
     var progressRafId = null;
     var targetSettled = false;
+    var isPaused = false;
+    var pausedElapsed = 0;
+    var isDraggingGlobe = false;
+    var dragStartX = 0;
+    var dragVelocity = 0;
+    var greetingTimerId = null;
 
     function destroyGlobe() {
       if (globeRafId) {
@@ -260,7 +268,12 @@
             var dt = Math.min(Math.max((t - lastFrameTime) / 16.6667, 0.4), 2.5);
             lastFrameTime = t;
 
-            currentPhi += (targetSettled ? 0.0022 : 0.0042) * dt;
+            if (Math.abs(dragVelocity) > 0.0001) {
+              currentPhi += dragVelocity;
+              dragVelocity *= 0.92;
+            } else if (!isPaused && !isDraggingGlobe) {
+              currentPhi += (targetSettled ? 0.0022 : 0.0042) * dt;
+            }
             globeInstance.update({ phi: currentPhi });
             globeRafId = window.requestAnimationFrame(spinGlobe);
           }
@@ -289,10 +302,11 @@
     function finishIntro() {
       if (finished) return;
       finished = true;
+      if (greetingTimerId) window.clearTimeout(greetingTimerId);
       destroyGlobe();
       rootEl.classList.remove('intro-pending', 'intro-morphing');
       rootEl.classList.add('intro-complete');
-      overlay.classList.remove('is-greeting', 'is-opening');
+      overlay.classList.remove('is-greeting', 'is-opening', 'is-paused');
       overlay.hidden = true;
       document.removeEventListener('keydown', onIntroKeyDown);
     }
@@ -300,10 +314,11 @@
     function openCurtains(immediate) {
       if (openingStarted || finished) return;
       openingStarted = true;
+      isPaused = false;
+      if (greetingTimerId) window.clearTimeout(greetingTimerId);
       if (progressRafId) window.cancelAnimationFrame(progressRafId);
 
       window.requestAnimationFrame(function () {
-        // Unified PowerPoint-style Morph: dissolve & scale intro horizon while triggering Hero ScrollReveal
         overlay.classList.add('is-opening');
         rootEl.classList.remove('intro-pending');
         rootEl.classList.add('intro-morphing');
@@ -312,7 +327,7 @@
           window.__triggerHeroReveal();
         }
 
-        window.setTimeout(finishIntro, immediate ? 650 : 1280);
+        window.setTimeout(finishIntro, immediate ? 600 : 1200);
       });
     }
 
@@ -323,15 +338,66 @@
       setProgress(100, 'Ready');
       overlay.classList.add('is-greeting');
 
-      window.setTimeout(function () {
-        openCurtains(false);
-      }, 1600);
+      greetingTimerId = window.setTimeout(function () {
+        if (!isPaused) {
+          openCurtains(false);
+        }
+      }, 1400);
+    }
+
+    function togglePauseIntro() {
+      if (openingStarted || finished) return;
+      isPaused = !isPaused;
+      overlay.classList.toggle('is-paused', isPaused);
+      if (pauseBtn) {
+        pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      }
+      if (pauseLabel) {
+        pauseLabel.textContent = isPaused ? 'Resume' : 'Pause';
+      }
+
+      if (!isPaused) {
+        startTime = (window.performance ? performance.now() : Date.now()) - pausedElapsed;
+        if (greetingStarted) {
+          if (greetingTimerId) window.clearTimeout(greetingTimerId);
+          greetingTimerId = window.setTimeout(function () {
+            openCurtains(false);
+          }, 800);
+        } else {
+          progressRafId = window.requestAnimationFrame(tickProgress);
+        }
+      }
     }
 
     function onIntroKeyDown(e) {
       if (e.key === 'Escape') {
         openCurtains(true);
       }
+    }
+
+    overlay.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button')) return;
+      isDraggingGlobe = true;
+      dragStartX = e.clientX;
+      dragVelocity = 0;
+      overlay.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!isDraggingGlobe || finished) return;
+      var deltaX = e.clientX - dragStartX;
+      dragStartX = e.clientX;
+      dragVelocity = deltaX * 0.0045;
+    }, { passive: true });
+
+    window.addEventListener('pointerup', function () {
+      if (!isDraggingGlobe) return;
+      isDraggingGlobe = false;
+      overlay.classList.remove('is-dragging');
+    });
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', togglePauseIntro);
     }
 
     if (skipBtn) {
@@ -344,7 +410,7 @@
     mountGlobe();
 
     var startTime = window.performance ? performance.now() : Date.now();
-    var minDuration = 5400;
+    var minDuration = 4800;
     var fontsDone = false;
     var visualPct = 0;
 
@@ -362,8 +428,9 @@
     });
 
     function tickProgress(now) {
-      if (openingStarted || greetingStarted || finished) return;
+      if (openingStarted || greetingStarted || finished || isPaused) return;
       var elapsed = (now || Date.now()) - startTime;
+      pausedElapsed = elapsed;
       var rawProgress = Math.min(elapsed / minDuration, 1);
       var eased = 1 - Math.pow(1 - rawProgress, 1.85);
       var targetPct = fontsDone ? 100 * eased : Math.min(92, 92 * eased);
@@ -546,7 +613,7 @@
   }
 
   /* ========================================================================
-     5. ScrollReveal.js Choreography (Respecting Reduced Motion)
+     5. Restrained ScrollReveal Choreography (Respecting Reduced Motion)
      ======================================================================== */
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var heroRevealed = false;
@@ -554,9 +621,9 @@
   if (!reducedMotion.matches && window.ScrollReveal) {
     var sr = window.ScrollReveal({
       origin: 'bottom',
-      distance: '36px',
-      duration: 1150,
-      delay: 120,
+      distance: '26px',
+      duration: 850,
+      delay: 60,
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       reset: false,
       viewFactor: 0.2,
@@ -568,15 +635,15 @@
       heroRevealed = true;
       sr.reveal('#home .hero-content', {
         origin: 'top',
-        distance: '54px',
-        duration: 1200,
-        delay: 120,
+        distance: '36px',
+        duration: 900,
+        delay: 80,
       });
       sr.reveal('#home .hero-visual', {
         origin: 'bottom',
-        distance: '64px',
-        duration: 1300,
-        delay: 220,
+        distance: '42px',
+        duration: 950,
+        delay: 140,
       });
     };
 
@@ -584,101 +651,30 @@
       window.__triggerHeroReveal();
     }
 
-    sr.reveal('.section-heading.reveal-on-scroll', { distance: '24px', duration: 1000 });
-    sr.reveal('.about-story', { origin: 'left', distance: '54px', duration: 1150, delay: 120 });
-    sr.reveal('.about-cards .info-card', { origin: 'right', distance: '54px', duration: 1150, interval: 180, delay: 180 });
-    sr.reveal('.tech-grid .tech-category', { interval: 160, delay: 140 });
-    sr.reveal('.exploring-bar', { distance: '22px', delay: 220 });
-    sr.reveal('#projects-root', { delay: 180 });
-    sr.reveal('.journey-header-row', { distance: '24px', duration: 1000 });
-    sr.reveal('.journey-swiper', { delay: 200 });
-    sr.reveal('.contact-intro', { origin: 'left', distance: '54px', duration: 1150, delay: 120 });
-    sr.reveal('.contact-form-card', { origin: 'right', distance: '54px', duration: 1150, delay: 220 });
+    sr.reveal('.about-story', { origin: 'left', distance: '32px', duration: 850, delay: 80 });
+    sr.reveal('.about-interactive', { origin: 'right', distance: '32px', duration: 850, delay: 140 });
+    sr.reveal('.contact-intro', { origin: 'left', distance: '32px', duration: 850, delay: 80 });
+    sr.reveal('.contact-form-card', { origin: 'right', distance: '32px', duration: 850, delay: 140 });
   }
 
   /* ========================================================================
-     6. Subtle Hero Visual Depth & Non-Intrusive Desktop Cursor Detail
+     6. Subtle Hero Portrait Parallax
      ======================================================================== */
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   var heroCanvas = document.getElementById('hero-canvas');
-  var cursorRing = document.getElementById('cursor-ring');
 
-  if (finePointer.matches && !reducedMotion.matches) {
-    if (heroCanvas) {
-      heroCanvas.addEventListener('pointermove', function (event) {
-        var rect = heroCanvas.getBoundingClientRect();
-        var nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-        var ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-        heroCanvas.style.setProperty('--tilt-x', nx.toFixed(3));
-        heroCanvas.style.setProperty('--tilt-y', ny.toFixed(3));
-      });
+  if (finePointer.matches && !reducedMotion.matches && heroCanvas) {
+    heroCanvas.addEventListener('pointermove', function (event) {
+      var rect = heroCanvas.getBoundingClientRect();
+      var nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      var ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      heroCanvas.style.setProperty('--tilt-x', nx.toFixed(3));
+      heroCanvas.style.setProperty('--tilt-y', ny.toFixed(3));
+    });
 
-      heroCanvas.addEventListener('pointerleave', function () {
-        heroCanvas.style.setProperty('--tilt-x', '0');
-        heroCanvas.style.setProperty('--tilt-y', '0');
-      });
-    }
-
-    if (cursorRing) {
-      var targetX = -100;
-      var targetY = -100;
-      var currentX = -100;
-      var currentY = -100;
-      var rafId = null;
-
-      var renderCursor = function () {
-        currentX += (targetX - currentX) * 0.22;
-        currentY += (targetY - currentY) * 0.22;
-        var offset = cursorRing.offsetWidth / 2;
-        cursorRing.style.transform =
-          'translate3d(' +
-          (currentX - offset) +
-          'px, ' +
-          (currentY - offset) +
-          'px, 0)';
-        if (
-          Math.abs(targetX - currentX) > 0.2 ||
-          Math.abs(targetY - currentY) > 0.2
-        ) {
-          rafId = requestAnimationFrame(renderCursor);
-        } else {
-          rafId = null;
-        }
-      };
-
-      document.addEventListener(
-        'pointermove',
-        function (event) {
-          targetX = event.clientX;
-          targetY = event.clientY;
-          cursorRing.classList.add('is-visible');
-          var interactive = event.target.closest(
-            'a, button, .project-card, .info-card'
-          );
-          cursorRing.classList.toggle('is-hovering', Boolean(interactive));
-          if (!rafId) {
-            rafId = requestAnimationFrame(renderCursor);
-          }
-        },
-        { passive: true }
-      );
-
-      document.addEventListener('pointerleave', function () {
-        cursorRing.classList.remove('is-visible');
-      });
-    }
-
-    /* Magic UI MagicCard subtle pointer spotlight */
-    document.querySelectorAll('.magic-card').forEach(function (card) {
-      card.addEventListener(
-        'pointermove',
-        function (event) {
-          var rect = card.getBoundingClientRect();
-          card.style.setProperty('--mouse-x', event.clientX - rect.left + 'px');
-          card.style.setProperty('--mouse-y', event.clientY - rect.top + 'px');
-        },
-        { passive: true }
-      );
+    heroCanvas.addEventListener('pointerleave', function () {
+      heroCanvas.style.setProperty('--tilt-x', '0');
+      heroCanvas.style.setProperty('--tilt-y', '0');
     });
   }
 
@@ -710,6 +706,144 @@
       { passive: true }
     );
   }
+
+  /* ========================================================================
+     6c. Interactive Portfolio Sections (Hero Copy, About Tabs, Tech Inspector, Contact Topics)
+     ======================================================================== */
+  var heroCopyBtn = document.getElementById('hero-copy-email');
+  if (heroCopyBtn) {
+    var heroCopyResetTimer = null;
+    heroCopyBtn.addEventListener('click', function () {
+      var email = heroCopyBtn.getAttribute('data-email') || 'desilvasunera2005@gmail.com';
+      var labelSpan = heroCopyBtn.querySelector('span');
+      var done = function () {
+        if (labelSpan) labelSpan.textContent = 'Copied to clipboard';
+        heroCopyBtn.classList.add('is-copied');
+        clearTimeout(heroCopyResetTimer);
+        heroCopyResetTimer = setTimeout(function () {
+          if (labelSpan) labelSpan.textContent = 'Copy ' + email;
+          heroCopyBtn.classList.remove('is-copied');
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(done).catch(function () { });
+      }
+    });
+  }
+
+  /* About Interactive Tabs */
+  var aboutTabs = Array.from(document.querySelectorAll('[data-about-tab]'));
+  var previewImg = document.getElementById('about-preview-img');
+  var previewMeta = document.getElementById('about-preview-meta');
+  var previewTitle = document.getElementById('about-preview-title');
+  var previewCopy = document.getElementById('about-preview-copy');
+
+  function activateAboutTab(tabBtn) {
+    if (!tabBtn) return;
+    aboutTabs.forEach(function (btn) {
+      var active = btn === tabBtn;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (previewImg) {
+      previewImg.src = tabBtn.getAttribute('data-img') || previewImg.src;
+      previewImg.alt = tabBtn.getAttribute('data-alt') || previewImg.alt;
+      var fit = tabBtn.getAttribute('data-fit') === 'cover' ? 'cover' : 'contain';
+      previewImg.className = 'about-preview-img about-preview-img-' + fit;
+    }
+    if (previewMeta) previewMeta.textContent = tabBtn.getAttribute('data-meta') || '';
+    if (previewTitle) previewTitle.textContent = tabBtn.getAttribute('data-title') || '';
+    if (previewCopy) previewCopy.textContent = tabBtn.getAttribute('data-copy') || '';
+  }
+
+  if (aboutTabs.length > 0) {
+    aboutTabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () {
+        activateAboutTab(tab);
+      });
+      tab.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          var next = aboutTabs[(index + 1) % aboutTabs.length];
+          next.focus();
+          activateAboutTab(next);
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          var prev = aboutTabs[(index - 1 + aboutTabs.length) % aboutTabs.length];
+          prev.focus();
+          activateAboutTab(prev);
+        }
+      });
+    });
+  }
+
+  /* Technologies Filter + Evidence Inspector */
+  var techFilterBtns = Array.from(document.querySelectorAll('[data-tech-filter]'));
+  var techGroups = Array.from(document.querySelectorAll('[data-tech-group]'));
+  var techButtons = Array.from(document.querySelectorAll('[data-tech-name]'));
+  var techEvidenceName = document.getElementById('tech-evidence-name');
+  var techEvidenceCopy = document.getElementById('tech-evidence-copy');
+
+  function selectTechItem(btn) {
+    if (!btn) return;
+    techButtons.forEach(function (item) {
+      item.classList.toggle('is-selected', item === btn);
+    });
+    if (techEvidenceName) techEvidenceName.textContent = btn.getAttribute('data-tech-name') || '';
+    if (techEvidenceCopy) techEvidenceCopy.textContent = btn.getAttribute('data-tech-note') || '';
+  }
+
+  techButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectTechItem(btn);
+    });
+    btn.addEventListener('focus', function () {
+      selectTechItem(btn);
+    });
+  });
+
+  techFilterBtns.forEach(function (filterBtn) {
+    filterBtn.addEventListener('click', function () {
+      var target = filterBtn.getAttribute('data-tech-filter') || 'all';
+      techFilterBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn === filterBtn ? 'true' : 'false');
+      });
+      var firstVisibleBtn = null;
+      techGroups.forEach(function (group) {
+        var matches = target === 'all' || group.getAttribute('data-tech-group') === target;
+        group.hidden = !matches;
+        if (matches && !firstVisibleBtn) {
+          firstVisibleBtn = group.querySelector('[data-tech-name]');
+        }
+      });
+      if (firstVisibleBtn) {
+        selectTechItem(firstVisibleBtn);
+      }
+    });
+  });
+
+  /* Contact Topic Chips */
+  var topicPills = Array.from(document.querySelectorAll('[data-topic]'));
+  var contactSubject = document.getElementById('contact-subject');
+  var contactMessageEl = document.getElementById('contact-message');
+  var TOPIC_PLACEHOLDERS = {
+    'Internship opportunity': 'Share details about the internship role, team, and timeline...',
+    'Project collaboration': 'Tell me about the project, stack, and what we could build together...',
+    'General inquiry': 'Tell me about your idea, question, or just say hello...',
+  };
+
+  topicPills.forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      var topic = pill.getAttribute('data-topic') || 'General inquiry';
+      topicPills.forEach(function (p) {
+        p.classList.toggle('is-selected', p === pill);
+      });
+      if (contactSubject) contactSubject.value = 'Portfolio: ' + topic;
+      if (contactMessageEl && TOPIC_PLACEHOLDERS[topic]) {
+        contactMessageEl.setAttribute('placeholder', TOPIC_PLACEHOLDERS[topic]);
+      }
+    });
+  });
 
   /* ========================================================================
      7. Copy Email Convenience Action

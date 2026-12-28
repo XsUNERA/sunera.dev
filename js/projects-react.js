@@ -16,7 +16,7 @@
   var PROJECTS = [
     {
       id: 'oneline-ai',
-      index: '01 / AI APPLICATION',
+      index: 'AI Application',
       date: 'Oct 2026',
       category: 'AI Application',
       featured: true,
@@ -38,7 +38,7 @@
     },
     {
       id: 'scamshield-ai',
-      index: '02 / AI & CYBERSECURITY',
+      index: 'AI & Cybersecurity',
       date: 'Jul 2026',
       category: 'AI & Security',
       featured: false,
@@ -61,7 +61,7 @@
     },
     {
       id: 'deadline-os',
-      index: '03 / PRODUCTIVITY',
+      index: 'Productivity',
       date: '2026',
       category: 'Productivity',
       featured: false,
@@ -326,10 +326,7 @@
                 { key: slideItem.key, className: 'swiper-slide' },
                 e(
                   'article',
-                  { className: 'project-card' },
-                  project.featured
-                    ? e('div', { className: 'magic-border-beam', 'aria-hidden': 'true' })
-                    : null,
+                  { className: 'project-card' + (project.featured ? ' project-card-featured' : '') },
                   e(
                     'div',
                     { className: 'project-preview' },
@@ -415,21 +412,25 @@
         filteredProjects.length > 1
           ? e(
               'div',
-              { className: 'swiper-pagination projects-pagination', role: 'tablist', 'aria-label': 'Project slides' },
+              { className: 'projects-pagination projects-named-nav', role: 'tablist', 'aria-label': 'Browse projects by name' },
               filteredProjects.map(function (project, idx) {
                 var isActive = idx === activeSlideIndex;
-                return e('button', {
-                  key: project.id,
-                  type: 'button',
-                  className: 'swiper-pagination-bullet' + (isActive ? ' swiper-pagination-bullet-active' : ''),
-                  'aria-label': 'Go to ' + project.title,
-                  'aria-current': isActive ? 'true' : undefined,
-                  onClick: function () {
-                    if (swiperInstanceRef.current) {
-                      swiperInstanceRef.current.slideToLoop(idx);
-                    }
+                return e(
+                  'button',
+                  {
+                    key: project.id,
+                    type: 'button',
+                    role: 'tab',
+                    'aria-selected': isActive ? 'true' : 'false',
+                    className: 'project-nav-pill' + (isActive ? ' is-active' : ''),
+                    onClick: function () {
+                      if (swiperInstanceRef.current) {
+                        swiperInstanceRef.current.slideToLoop(idx);
+                      }
+                    },
                   },
-                });
+                  project.title
+                );
               })
             )
           : null
